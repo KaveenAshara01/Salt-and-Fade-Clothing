@@ -18,7 +18,6 @@ export function ProductCard({ product }) {
   const revealQuickShop = event => {
     if (soldOut || touchRevealed || event.detail === 0) return;
     if (event.nativeEvent.pointerType === 'touch' || window.matchMedia('(hover: none)').matches) {
-      event.preventDefault();
       setTouchRevealed(true);
     }
   };
