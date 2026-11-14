@@ -7,7 +7,22 @@ const money = value => new Intl.NumberFormat('en-LK', { style: 'currency', curre
 export function ProductCard({ product }) {
   const soldOut = !product.countInStock || Object.values(product.countInStock).reduce((sum, n) => sum + Number(n), 0) === 0;
   const [quickShop, setQuickShop] = useState(false);
-  return <article className="sun-product">
+  const [touchRevealed, setTouchRevealed] = useState(false);
+  const card = useRef(null);
+  useEffect(() => {
+    if (!touchRevealed) return;
+    const dismiss = event => { if (!card.current?.contains(event.target)) setTouchRevealed(false); };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [touchRevealed]);
+  const revealQuickShop = event => {
+    if (soldOut || touchRevealed || event.detail === 0) return;
+    if (event.nativeEvent.pointerType === 'touch' || window.matchMedia('(hover: none)').matches) {
+      event.preventDefault();
+      setTouchRevealed(true);
+    }
+  };
+  return <article ref={card} className={`sun-product${touchRevealed ? ' is-touch-revealed' : ''}`} onClickCapture={event => { if (event.target.closest('.sun-product-image-link')) revealQuickShop(event); }}>
     <div className="sun-product-photo"><Link className="sun-product-image-link" to={`/product/${product._id}`}><img loading="lazy" src={product.images?.[0]?.url || '/images/salt-fade-bright.svg'} alt={product.name} />{product.images?.[1]?.url && <img className="product-alternate" src={product.images[1].url} alt="" loading="lazy" />}</Link>{soldOut && <span className="product-label">Sold out</span>}{!soldOut && <button className="product-view" type="button" onClick={() => setQuickShop(true)} aria-label={`Quick shop ${product.name}`}>Quick shop <ArrowUpRight size={16} /></button>}</div>
     <Link className="sun-product-info" to={`/product/${product._id}`}><span className="product-collection-name">{product.collectionRef?.name || 'Island graphic tee'}</span><h3>{product.name}</h3><span>{money(product.price)}</span></Link>
     {quickShop && <QuickShop product={product} onClose={() => setQuickShop(false)} />}

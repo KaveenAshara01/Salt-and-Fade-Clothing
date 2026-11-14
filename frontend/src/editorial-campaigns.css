@@ -112,3 +112,9 @@ html[data-storefront='graphic'] #root .street-image-campaign-copy h2 { font-size
  html[data-storefront='graphic'] #root .editorial-banner-copy :is(h1,h2),html[data-storefront='graphic'] #root .editorial-banner--compact .editorial-banner-copy :is(h1,h2) { font-size: 28px; margin: 10px 0; }
  html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy p { max-width: 200px; }
 }
+
+@media (hover: none) {
+ html[data-storefront='graphic'] #root .sun-product .product-view { opacity: 0; transform: translateY(100%); pointer-events: none; }
+ html[data-storefront='graphic'] #root .sun-product.is-touch-revealed .product-view,
+ html[data-storefront='graphic'] #root .sun-product .product-view:focus-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+}
