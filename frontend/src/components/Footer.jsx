@@ -1,5 +1,25 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Facebook, ArrowUpRight } from 'lucide-react';
+import { Instagram, Facebook, ArrowUpRight, ChevronDown, Truck, MessageCircle, RefreshCw } from 'lucide-react';
 import { Brand } from './Header';
-const Footer = () => <footer className="sun-footer"><div className="container"><div className="sun-footer-top"><div><Link to="/" aria-label="Salt & Fade home"><Brand /></Link><p>Independent island wear from Sri Lanka.<br />Graphic tees inspired by the coast.</p></div><div><h3>Shop</h3><Link to="/products?sort=latest">Shop all tees</Link><Link to="/about">Our story</Link><Link to="/cart">Your bag</Link></div><div><h3>Customer care</h3><Link to="/returns">Returns & exchanges</Link><Link to="/profile">Your orders</Link><a href="https://wa.me/94771070544" target="_blank" rel="noreferrer">Contact us <ArrowUpRight size={15} /></a></div><div><h3>Follow Salt & Fade</h3><div className="sun-socials"><a href="https://www.instagram.com/salt_and_fade" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram /></a><a href="https://www.facebook.com/share/1GSfTBfHgc/" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook /></a></div><span>STAY SALTY. LIVE COLOURFULLY.</span></div></div><div className="sun-footer-bottom"><span>© {new Date().getFullYear()} Salt & Fade.</span><span>FROM SRI LANKA, WITH SUNSHINE ☀</span></div></div></footer>;
-export default Footer;
+
+function FooterLinks({ title, children }) {
+  const [open, setOpen] = useState(() => window.matchMedia('(min-width: 761px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 761px)');
+    const update = () => setOpen(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return <details className="coastal-footer-links" open={open} onToggle={e => setOpen(e.currentTarget.open)}><summary>{title}<ChevronDown size={15} /></summary><div>{children}</div></details>;
+}
+export default function Footer() {
+  return <footer className="coastal-footer">
+    <div className="coastal-footer-services"><div><Truck size={23} /><span>Island-wide delivery<small>Complimentary on orders Rs. 9,000+</small></span></div><Link to="/returns"><RefreshCw size={23} /><span>Returns & exchanges<small>Find the details before you shop</small></span><ArrowUpRight size={15} /></Link><a href="https://wa.me/94771070544" target="_blank" rel="noreferrer"><MessageCircle size={23} /><span>Here to help<small>Talk to us on WhatsApp</small></span><ArrowUpRight size={15} /></a></div>
+    <div className="coastal-footer-main"><div className="coastal-footer-brand"><Link to="/" aria-label="Salt & Fade home"><Brand /></Link><h2>A little island.<br />A lot of sunshine.</h2><p>Independent island wear from Sri Lanka.<br />Original graphics. An everyday escape.</p><div className="coastal-socials"><a href="https://www.instagram.com/salt_and_fade" target="_blank" rel="noreferrer" aria-label="Salt & Fade on Instagram"><Instagram size={20} /></a><a href="https://www.facebook.com/share/1GSfTBfHgc/" target="_blank" rel="noreferrer" aria-label="Salt & Fade on Facebook"><Facebook size={20} /></a></div></div>
+    <FooterLinks title="Explore"><Link to="/products?sort=latest">New arrivals</Link><Link to="/products">All graphic tees</Link><Link to="/products?stock=available">Available now</Link><Link to="/about">Our island story</Link></FooterLinks>
+    <FooterLinks title="Customer care"><Link to="/returns">Returns & exchanges</Link><Link to="/profile">My account & orders</Link><Link to="/cart">Shopping bag</Link><a href="https://wa.me/94771070544" target="_blank" rel="noreferrer">Contact us <ArrowUpRight size={13} /></a></FooterLinks>
+    <div className="coastal-footer-community"><span className="store-kicker">THE ISLAND NEVER CLOCKS OUT</span><h3>Stay in the sunshine.</h3><p>Follow the coast, the graphics, and the days in between.</p><a className="coastal-footer-follow" href="https://www.instagram.com/salt_and_fade" target="_blank" rel="noreferrer">Follow @salt_and_fade <ArrowUpRight size={17} /></a></div></div>
+    <div className="coastal-footer-bottom"><span>&copy; {new Date().getFullYear()} Salt & Fade. All rights reserved.</span><span>FROM SRI LANKA, WITH SUNSHINE.</span><span>LKR / SRI LANKA</span></div>
+  </footer>;
+}

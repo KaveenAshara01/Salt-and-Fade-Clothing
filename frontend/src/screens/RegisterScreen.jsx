@@ -1,3 +1,4 @@
+import EditorialBanner from '../components/EditorialBanner';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -59,7 +60,7 @@ const RegisterScreen = () => {
   };
 
   return (
-    <div className="container" style={{ padding: '6rem 24px', display: 'flex', justifyContent: 'center' }}>
+    <div className="editorial-auth-layout"><EditorialBanner campaign="frame" title="Your island story starts here." description="Original graphics. An everyday escape." portrait /><div className="editorial-auth-form">
       <div style={{ width: '100%', maxWidth: '450px', backgroundColor: 'var(--color-bg)', padding: '3rem', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)' }}>
         <h1 className="title-medium" style={{ textAlign: 'center', marginBottom: '1.5rem', textTransform: 'uppercase' }}>Create Account</h1>
         <p className="subtitle" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>Join the Salt & Fade community.</p>
@@ -131,7 +132,7 @@ const RegisterScreen = () => {
           </Link>
         </p>
       </div>
-    </div>
+    </div></div>
   );
 };
 

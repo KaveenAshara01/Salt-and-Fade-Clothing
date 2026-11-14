@@ -1,0 +1,35 @@
+{
+  "barlowLoaded": true,
+  "featuredNext": true,
+  "featuredLinkMatches": true,
+  "featuredEndDisabled": true,
+  "faqExpands": true,
+  "marqueePauses": true,
+  "1440": {
+    "overflow": false,
+    "heroHeight": 580,
+    "monochromeButton": true
+  },
+  "1025": {
+    "overflow": false,
+    "heroHeight": 580,
+    "monochromeButton": true
+  },
+  "768": {
+    "overflow": false,
+    "heroHeight": 490,
+    "monochromeButton": true
+  },
+  "390": {
+    "overflow": false,
+    "heroHeight": 520,
+    "monochromeButton": true
+  },
+  "320": {
+    "overflow": false,
+    "heroHeight": 520,
+    "monochromeButton": true
+  },
+  "reducedMarquee": true,
+  "runtimeErrors": []
+}

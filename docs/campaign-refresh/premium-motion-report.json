@@ -1,0 +1,17 @@
+{
+  "colours": {
+    "background": "rgb(17, 17, 17)",
+    "text": "rgb(255, 255, 255)"
+  },
+  "moving": true,
+  "pause": true,
+  "resume": true,
+  "desktopOverflow": false,
+  "editorialRevealed": true,
+  "imageEntrance": true,
+  "390Overflow": false,
+  "320Overflow": false,
+  "wideScreenLoopCoverage": true,
+  "reducedMotion": true,
+  "runtimeErrors": []
+}

@@ -1,0 +1,128 @@
+from pathlib import Path
+import base64, json, time, urllib.request
+from websockets.sync.client import connect
+class DevTools:
+    def __init__(self):
+        targets=json.load(urllib.request.urlopen('http://127.0.0.1:9225/json/list'))
+        target=next(t for t in targets if t['type']=='page')
+        self.ws=connect(target['webSocketDebuggerUrl'],max_size=30*1024*1024)
+        self.seq=0; self.errors=[]
+    def call(self,method,params=None):
+        self.seq+=1
+        self.ws.send(json.dumps({'id':self.seq,'method':method,'params':params or {}}))
+        while True:
+            msg=json.loads(self.ws.recv(timeout=25))
+            if msg.get('method')=='Runtime.exceptionThrown': self.errors.append(msg['params'])
+            if msg.get('id')==self.seq:
+                if 'error' in msg: raise RuntimeError(msg['error'])
+                return msg.get('result',{})
+    def js(self,expression):
+        result=self.call('Runtime.evaluate',{'expression':expression,'returnByValue':True,'awaitPromise':True})
+        if 'exceptionDetails' in result: raise RuntimeError(result['exceptionDetails'])
+        return result['result'].get('value')
+    def screenshot(self,name):
+        data=self.call('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
+        Path('docs/campaign-refresh/'+name+'.png').write_bytes(base64.b64decode(data['data']))
+b = DevTools()
+b.call('Page.enable'); b.call('Runtime.enable'); b.call('Network.enable')
+b.call('Network.setBlockedURLs', {'urls': ['*facebook.com*', '*facebook.net*']})
+def wait(expression, attempts=60):
+    for _ in range(attempts):
+        if b.js(expression): return True
+        time.sleep(.2)
+    raise AssertionError(expression)
+def screenshot(name):
+    b.js("document.querySelectorAll('img').forEach(i=>{i.loading='eager'})")
+    time.sleep(.7); b.screenshot(name)
+def metrics(width):
+    b.call('Emulation.setDeviceMetricsOverride', {'width':width,'height':1000 if width>1000 else 844,'deviceScaleFactor':1,'mobile':width<600})
+report={}
+metrics(1440)
+b.js("localStorage.removeItem('cartItems')")
+b.call('Page.navigate', {'url':'http://127.0.0.1:5173/'})
+wait("document.querySelectorAll('.sun-product').length>0")
+b.js("document.querySelector('[aria-label=\"Pause campaigns\"]')?.click()")
+screenshot('coastal-desktop-hero')
+b.js("document.querySelector('.home-product-carousel').scrollIntoView({behavior:'instant',block:'start'})")
+time.sleep(1); screenshot('coastal-desktop-products')
+report['desktopOverflow']=b.js('document.documentElement.scrollWidth>innerWidth')
+b.js("document.querySelector('.collection-menu summary').click()")
+report['megaMenu']=b.js("document.querySelector('.collection-menu').open && document.querySelector('.store-mega-menu img').getBoundingClientRect().width>0")
+b.js("document.querySelector('.collection-menu summary').click();document.querySelector('[aria-label=\"Search the store\"]').click()")
+wait("!!document.querySelector('.store-search[open] .store-search-results a')")
+report['searchModal']=b.js("!!document.querySelector('.store-search:modal')")
+b.js("(()=>{let input=document.querySelector('.store-search input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'island');input.dispatchEvent(new Event('input',{bubbles:true}))})()")
+time.sleep(.3)
+report['searchResults']=b.js("document.querySelectorAll('.store-search-results a').length>0")
+b.js("document.querySelector('.store-search-form').requestSubmit()")
+wait("location.pathname==='/products' && document.querySelectorAll('.catalog-product-grid .sun-product').length>0")
+report['searchNavigation']=b.js("new URLSearchParams(location.search).get('q')==='island'")
+report['searchFilter']=b.js("[...document.querySelectorAll('.catalog-product-grid .sun-product')].every(n=>n.innerText.toLowerCase().includes('island'))")
+b.js("document.querySelector('.catalog-query').click()")
+wait("!location.search.includes('q=')")
+b.js("(()=>{const s=document.querySelector('[aria-label=\"Sort products\"]');s.value='priceAsc';s.dispatchEvent(new Event('change',{bubbles:true}))})()")
+time.sleep(.4)
+report['sort']=b.js("(()=>{const p=[...document.querySelectorAll('.catalog-product-grid .sun-product-info>span:last-child')].map(n=>Number(n.textContent.replace(/[^0-9.]/g,'')));return p.every((n,i)=>i===0||n>=p[i-1])})()")
+b.js("document.querySelector('.catalog-sidebar input[type=checkbox]').click()")
+time.sleep(.4)
+report['stockFilter']=b.js("document.querySelectorAll('.catalog-product-grid .product-label').length===0 && new URLSearchParams(location.search).get('stock')==='available'")
+screenshot('coastal-desktop-catalog')
+b.js("document.querySelector('.catalog-product-grid .product-view').click()")
+wait("!!document.querySelector('.quick-shop:modal')")
+report['sizeRequired']=b.js("document.querySelector('.quick-shop-info>.sun-button').disabled")
+b.js("document.querySelector('.quick-shop fieldset button:not(:disabled)').click()")
+report['sizeChosen']=b.js("!document.querySelector('.quick-shop-info>.sun-button').disabled")
+screenshot('coastal-desktop-quickshop')
+b.js("document.querySelector('.quick-shop-info>.sun-button').click()")
+wait("!!document.querySelector('.store-cart-drawer:modal')")
+report['addToBag']=b.js("(()=>{const cart=JSON.parse(localStorage.getItem('cartItems'));return cart.length===1 && typeof cart[0].size==='string' && cart[0].qty===1})()")
+b.call('Input.dispatchKeyEvent',{'type':'keyDown','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
+b.call('Input.dispatchKeyEvent',{'type':'keyUp','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
+time.sleep(.3)
+report['cartEscape']=b.js("!document.querySelector('.store-cart-drawer') && document.body.style.overflow!== 'hidden'")
+for width in [390,320]:
+    metrics(width)
+    b.call('Page.navigate',{'url':'http://127.0.0.1:5173/'})
+    wait("!!document.querySelector('.campaign-slideshow')")
+    time.sleep(.7)
+    report[str(width)]={'overflow':b.js('document.documentElement.scrollWidth>innerWidth')}
+    if width==390: screenshot('coastal-mobile-hero')
+    b.js("document.querySelector('[aria-label=\"Open menu\"]').click()")
+    report[str(width)]['menu']=b.js("!!document.querySelector('#sun-mobile-menu')")
+    b.js("document.querySelector('[aria-label=\"Close menu\"]').click();document.querySelector('[aria-label=\"Search the store\"]').click()")
+    wait("!!document.querySelector('.store-search:modal')")
+    report[str(width)]['searchFits']=b.js("document.querySelector('.store-search').getBoundingClientRect().right<=innerWidth")
+    b.js("document.querySelector('[aria-label=\"Close search\"]').click();document.querySelector('.coastal-footer').scrollIntoView({behavior:'instant'})")
+    time.sleep(.5)
+    report[str(width)]['footerCollapsed']=b.js("[...document.querySelectorAll('.coastal-footer-links')].every(n=>!n.open)")
+    b.js("document.querySelector('.coastal-footer-links summary').click()")
+    report[str(width)]['footerExpands']=b.js("document.querySelector('.coastal-footer-links').open")
+    if width==390: screenshot('coastal-mobile-footer')
+    b.call('Page.navigate',{'url':'http://127.0.0.1:5173/products'})
+    wait("document.querySelectorAll('.catalog-product-grid .sun-product').length>0")
+    b.js("document.querySelector('.catalog-mobile-filter').click()")
+    report[str(width)]['filtersModal']=b.js("!!document.querySelector('.catalog-filter-dialog:modal')")
+    b.js("document.querySelector('.catalog-filter-dialog .catalog-size-options button').click();document.querySelector('.catalog-filter-dialog>.store-dialog-inner>.sun-button').click()")
+    time.sleep(.4)
+    report[str(width)]['sizeFilter']=b.js("new URLSearchParams(location.search).get('size')==='S'")
+    report[str(width)]['catalogOverflow']=b.js('document.documentElement.scrollWidth>innerWidth')
+    if width==390: screenshot('coastal-mobile-catalog')
+    b.js("document.querySelector('.catalog-product-grid .product-view')?.click()")
+    wait("!!document.querySelector('.quick-shop:modal')")
+    report[str(width)]['quickShopFits']=b.js("document.querySelector('.quick-shop').getBoundingClientRect().right<=innerWidth")
+    if width==390: screenshot('coastal-mobile-quickshop')
+    b.js("document.querySelector('[aria-label=\"Close quick shop\"]').click()")
+report['runtimeErrors']=b.errors
+Path('docs/campaign-refresh/coastal-report.json').write_text(json.dumps(report,indent=2))
+b=DevTools();b.call('Runtime.enable');metrics(390)
+b.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-reduced-motion','value':'reduce'}]})
+b.call('Page.navigate',{'url':'http://127.0.0.1:5173/'})
+wait("!!document.querySelector('.campaign-slide.is-active')")
+active=b.js("document.querySelector('.campaign-slide.is-active').getAttribute('aria-label')")
+time.sleep(6.6)
+report['reducedMotion']=b.js("document.querySelector('.campaign-slide.is-active').getAttribute('aria-label')")==active
+report['runtimeErrors']+=b.errors
+# Guest-only local QA: remove the item added during the test, without an API write.
+b.js("localStorage.removeItem('cartItems')")
+Path('docs/campaign-refresh/coastal-report.json').write_text(json.dumps(report,indent=2))
+print(json.dumps(report,indent=2))

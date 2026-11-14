@@ -1,0 +1,38 @@
+{
+  "desktopOverflow": false,
+  "megaMenu": true,
+  "searchModal": true,
+  "searchResults": true,
+  "searchNavigation": true,
+  "searchFilter": true,
+  "sort": true,
+  "stockFilter": true,
+  "sizeRequired": true,
+  "sizeChosen": true,
+  "addToBag": true,
+  "cartEscape": true,
+  "390": {
+    "overflow": false,
+    "menu": true,
+    "searchFits": true,
+    "footerCollapsed": true,
+    "footerExpands": true,
+    "filtersModal": true,
+    "sizeFilter": true,
+    "catalogOverflow": false,
+    "quickShopFits": true
+  },
+  "320": {
+    "overflow": false,
+    "menu": true,
+    "searchFits": true,
+    "footerCollapsed": true,
+    "footerExpands": true,
+    "filtersModal": true,
+    "sizeFilter": true,
+    "catalogOverflow": false,
+    "quickShopFits": true
+  },
+  "runtimeErrors": [],
+  "reducedMotion": true
+}

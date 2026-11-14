@@ -5,7 +5,7 @@
 #root .collection-discovery-heading h2 { margin-top: 4px; font: italic 900 clamp(24px, 2.2vw, 32px)/1.1 Arial, sans-serif; letter-spacing: -.8px; text-transform: uppercase; }
 #root .collection-discovery-controls { display: flex; gap: 6px; flex-shrink: 0; }
 #root .collection-discovery-controls button { width: 44px; height: 44px; border: 1px solid #ccc; border-radius: 50%; display: grid; place-items: center; color: #000; background: #fff; transition: background .2s; }
-#root .collection-discovery-controls button:hover:not(:disabled) { background: var(--brand-yellow); border-color: var(--brand-yellow); }
+#root .collection-discovery-controls button:hover:not(:disabled) { background: #f3f7fa; border-color: var(--brand-blue-text); }
 #root .collection-discovery-controls button:disabled { opacity: .3; cursor: not-allowed; }
 #root .collection-discovery-grid { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 18px) / 4); gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 #root .collection-discovery-grid::-webkit-scrollbar { display: none; }

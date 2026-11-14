@@ -1,0 +1,21 @@
+{
+  "initial": {
+    "slides": 2,
+    "active": 1,
+    "hiddenInert": true,
+    "overflow": false
+  },
+  "manual": true,
+  "paused": true,
+  "autoplay": true,
+  "mobile": {
+    "overflow": false,
+    "height": 606,
+    "slideHeight": 606,
+    "source": "http://127.0.0.1:5173/images/campaigns/surf-mobile-editorial-v5.jpg"
+  },
+  "reducedMotion": true,
+  "reducedContentVisible": true,
+  "duplicateIds": [],
+  "runtimeErrors": []
+}

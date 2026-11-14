@@ -1,310 +1,47 @@
-import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal, X } from 'lucide-react';
 import axios from 'axios';
-import { ChevronDown, Filter, ShoppingBag, X, ChevronRight } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import EditorialBanner from '../components/EditorialBanner';
+import { ProductCard } from '../components/ProductCarousel';
+import { PRODUCT_SIZES, sizeStock, totalStock } from '../utils/productSelection';
+import useModalDialog from '../hooks/useModalDialog';
 
-const ShopScreen = () => {
+function FilterDialog({ children, onClose }) {
+  const dialog = useModalDialog();
+  return <dialog ref={dialog} className="store-dialog catalog-filter-dialog" aria-label="Filter products" onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose(); }}><div className="store-dialog-inner"><div className="store-dialog-heading"><h2>Filter tees</h2><button type="button" onClick={onClose} aria-label="Close filters"><X /></button></div>{children}<button className="sun-button" type="button" onClick={onClose}>Show products</button></div></dialog>;
+}
+
+export default function ShopScreen() {
+  const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [collections, setCollections] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  
-  const { addToCart } = useCart();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const queryParams = new URLSearchParams(location.search);
-  
-  const currentCollection = queryParams.get('collection') || '';
-  const currentSort = queryParams.get('sort') || 'latest';
-
-  const [isSortOpen, setIsSortOpen] = useState(false);
-
+  const [status, setStatus] = useState('loading');
+  const [retry, setRetry] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const query = params.get('q') || '';
+  const collection = params.get('collection') || '';
+  const sort = params.get('sort') || 'latest';
+  const size = params.get('size') || '';
+  const inStock = params.get('stock') === 'available';
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        const { data } = await axios.get(`/api/products?collection=${currentCollection}&sort=${currentSort}`);
-        setProducts(data);
-        setLoading(false);
-      } catch (err) {
-        setError(err.message);
-        setLoading(false);
-      }
-    };
-
-    const fetchCollections = async () => {
-      try {
-        const { data } = await axios.get('/api/collections');
-        setCollections(data);
-      } catch (err) {
-        console.error('Error fetching collections:', err);
-      }
-    };
-    
-    fetchProducts();
-    fetchCollections();
-
-    const handleClickOutside = () => setIsSortOpen(false);
-    window.addEventListener('click', handleClickOutside);
-    return () => window.removeEventListener('click', handleClickOutside);
-  }, [currentCollection, currentSort]);
-
-  const handleSortChange = (newSort) => {
-    queryParams.set('sort', newSort);
-    navigate(`/products?${queryParams.toString()}`);
-    setIsSortOpen(false);
-  };
-
-  const handleCollectionChange = (collectionId) => {
-    if (collectionId === '') {
-      queryParams.delete('collection');
-    } else {
-      queryParams.set('collection', collectionId);
-    }
-    navigate(`/products?${queryParams.toString()}`);
-    setIsFilterDrawerOpen(false);
-  };
-
-  const sortOptions = [
-    { label: 'Latest', value: 'latest' },
-    { label: 'Price: Low to High', value: 'priceAsc' },
-    { label: 'Price: High to Low', value: 'priceDesc' },
-  ];
-
-  const currentSortLabel = sortOptions.find(opt => opt.value === currentSort)?.label || 'Latest';
-
-  const handleQuickAdd = (e, product) => {
-    e.preventDefault();
-    e.stopPropagation();
-    // Default to first size if available
-    const firstSize = product.sizes && product.sizes.length > 0 ? product.sizes[0] : null;
-    if (firstSize) {
-      addToCart(product, 1, firstSize);
-    } else {
-      navigate(`/product/${product._id}`);
-    }
-  };
-
-  return (
-    <div style={{ backgroundColor: 'var(--color-bg)', minHeight: '100vh', padding: '48px var(--container-padding) 64px' }}>
-      
-      {/* Mobile Filter Drawer Overlay */}
-      <div 
-        className={`filter-drawer-overlay ${isFilterDrawerOpen ? 'active' : ''}`} 
-        onClick={() => setIsFilterDrawerOpen(false)}
-      ></div>
-
-      {/* Mobile Filter Drawer */}
-      <div className={`filter-drawer ${isFilterDrawerOpen ? 'active' : ''}`}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 750, textTransform: 'uppercase', letterSpacing: '1px' }}>Filters</h2>
-          <button onClick={() => setIsFilterDrawerOpen(false)} style={{ color: 'var(--color-text)' }}>
-            <X size={24} />
-          </button>
-        </div>
-        
-        <div style={{ marginBottom: '3rem' }}>
-          <h3 style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: '#888', marginBottom: '1.5rem', letterSpacing: '1px' }}>Collections</h3>
-          <ul style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <li>
-              <button 
-                onClick={() => handleCollectionChange('')}
-                className="mobile-nav-link"
-                style={{ border: 'none', width: '100%', textAlign: 'left', fontWeight: currentCollection === '' ? 700 : 400 }}
-              >
-                All Collections <ChevronRight size={16} />
-              </button>
-            </li>
-            {collections.map(c => (
-              <li key={c._id}>
-                <button 
-                  onClick={() => handleCollectionChange(c._id)}
-                  className="mobile-nav-link"
-                  style={{ border: 'none', width: '100%', textAlign: 'left', fontWeight: currentCollection === c._id ? 700 : 400 }}
-                >
-                  {c.name} <ChevronRight size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="container">
-        {/* Page Header */}
-        <div style={{ marginBottom: '4rem', textAlign: 'center' }}>
-          <h1 className="title-medium" style={{ fontSize: 'clamp(2.5rem, 6vw, 3.5rem)', marginBottom: '1rem' }}>The Shop</h1>
-          <p style={{ color: 'var(--color-text-light)', fontSize: '1.1rem' }}>Quality essentials for every wave.</p>
-        </div>
-
-        {/* Dual-Action Modern Bar */}
-        <div className="filter-bar">
-          <button className="filter-trigger" onClick={() => setIsFilterDrawerOpen(true)}>
-            <Filter size={18} /> Filters
-          </button>
-          
-          <div className="filter-bar-divider" />
-          
-          <div style={{ position: 'relative', flex: 1, display: 'flex', justifyContent: 'center' }}>
-            <button className="sort-trigger" onClick={(e) => { e.stopPropagation(); setIsSortOpen(!isSortOpen); }}>
-              Sort by <ChevronDown size={14} style={{ transform: isSortOpen ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.3s' }} />
-            </button>
-            
-            {isSortOpen && (
-              <div style={{ 
-                position: 'absolute', 
-                top: 'calc(100% - 10px)', 
-                left: '50%', 
-                transform: 'translateX(-50%)',
-                width: '220px',
-                backgroundColor: '#fff', 
-                border: '1px solid var(--color-primary)', 
-                borderRadius: '4px',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-                zIndex: 100,
-                overflow: 'hidden'
-              }}>
-                {sortOptions.map(opt => (
-                  <div 
-                    key={opt.value}
-                    onClick={() => handleSortChange(opt.value)}
-                    style={{ 
-                      padding: '16px 20px',
-                      backgroundColor: currentSort === opt.value ? '#f5f5f5' : '#fff',
-                      color: currentSort === opt.value ? '#000' : '#444',
-                      transition: 'all 0.2s',
-                      fontWeight: currentSort === opt.value ? 700 : 400,
-                      fontSize: '0.85rem'
-                    }}
-                    onMouseOver={(e) => { e.target.style.backgroundColor = 'var(--color-primary)'; e.target.style.color = 'var(--color-footer)'; }}
-                    onMouseOut={(e) => { 
-                      e.target.style.backgroundColor = currentSort === opt.value ? '#f5f5f5' : '#fff'; 
-                      e.target.style.color = currentSort === opt.value ? '#000' : '#444'; 
-                    }}
-                  >
-                    {opt.label}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="shop-layout-grid">
-          {/* Sidebar Collections (Desktop Only) */}
-          <aside className="shop-sidebar hide-mobile">
-            <div style={{ marginBottom: '1rem' }}>
-              <h3 style={{ fontSize: '0.85rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '2rem', letterSpacing: '2px', color: '#111' }}>Collections</h3>
-              <ul style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <li>
-                  <button 
-                    onClick={() => handleCollectionChange('')}
-                    style={{ 
-                      background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem',
-                      color: currentCollection === '' ? '#000' : '#888',
-                      fontWeight: currentCollection === '' ? 800 : 400,
-                      textTransform: 'uppercase', letterSpacing: '1px'
-                    }}
-                  >
-                    All Collections
-                  </button>
-                </li>
-                {collections.map(c => (
-                  <li key={c._id}>
-                    <button 
-                       onClick={() => handleCollectionChange(c._id)}
-                       style={{ 
-                         background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.9rem',
-                         color: currentCollection === c._id ? '#000' : '#888',
-                         fontWeight: currentCollection === c._id ? 800 : 400,
-                         textTransform: 'uppercase', letterSpacing: '1px', textAlign: 'left'
-                       }}
-                    >
-                      {c.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-
-          {/* Product Grid */}
-          <main>
-            {loading ? (
-              <div className="flex-center" style={{ minHeight: '400px' }}>
-                <div className="spin" style={{ width: '40px', height: '40px', border: '4px solid var(--color-border)', borderTopColor: 'var(--color-primary)', borderRadius: '50%' }}></div>
-              </div>
-            ) : error ? (
-              <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-error)' }}>Error fetching products: {error}</div>
-            ) : products.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '4rem', color: '#888' }}>
-                No products found matching your criteria.
-              </div>
-            ) : (
-              <div className="product-grid">
-                {products.map((product) => {
-                  const isOutOfStock = product.countInStock ? Object.values(product.countInStock).reduce((a, b) => a + Number(b), 0) === 0 : true;
-                  return (
-                    <div key={product._id} className="product-card">
-                      <Link to={`/product/${product._id}`}>
-                        <div className="product-image-container" style={{ position: 'relative' }}>
-                          <img
-                            src={product.images && product.images.length > 0 ? product.images[0].url : '/images/sample.jpg'}
-                            alt={product.name}
-                            style={{ transition: 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }}
-                          />
-                          {isOutOfStock && (
-                            <div style={{
-                              position: 'absolute',
-                              inset: 0,
-                              backgroundColor: 'rgba(255, 255, 255, 0.4)',
-                              backdropFilter: 'blur(3px)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              zIndex: 2,
-                            }}>
-                              <span style={{
-                                backgroundColor: '#1a1a1a',
-                                color: '#fff',
-                                padding: '8px 20px',
-                                fontSize: '0.75rem',
-                                fontWeight: 700,
-                                letterSpacing: '2px',
-                                textTransform: 'uppercase',
-                              }}>Sold Out</span>
-                            </div>
-                          )}
-                          {!isOutOfStock && (
-                            <button 
-                              className="quick-add-btn" 
-                              onClick={(e) => handleQuickAdd(e, product)}
-                              title="Add to Cart"
-                            >
-                              <ShoppingBag size={18} />
-                            </button>
-                          )}
-                        </div>
-                      <div className="product-info">
-                        <h3 className="product-title" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>{product.name}</h3>
-                        <p className="product-price">
-                          {new Intl.NumberFormat('en-LK', {
-                            style: 'currency', currency: 'LKR', currencyDisplay: 'code', minimumFractionDigits: 0
-                          }).format(product.price).replace('LKR', 'Rs').trim()}
-                        </p>
-                      </div>
-                    </Link>
-                  </div>
-                )})}
-              </div>
-            )}
-          </main>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default ShopScreen;
+    const controller = new AbortController();
+    setStatus('loading');
+    axios.get('/api/products', { signal: controller.signal }).then(({ data }) => { setProducts(data); setStatus('ready'); }).catch(() => { if (!controller.signal.aborted) setStatus('error'); });
+    axios.get('/api/collections', { signal: controller.signal }).then(({ data }) => setCollections(data)).catch(() => {});
+    return () => controller.abort();
+  }, [retry]);
+  const change = (key, value) => setParams(previous => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); return next; });
+  const visible = useMemo(() => products.filter(product => {
+    const collectionId = product.collectionRef?._id || product.collectionRef;
+    return (!collection || collectionId === collection) && (!inStock || totalStock(product) > 0) && (!size || sizeStock(product, size) > 0) && `${product.name} ${product.collectionRef?.name || ''}`.toLowerCase().includes(query.trim().toLowerCase());
+  }).sort((a, b) => sort === 'priceAsc' ? a.price - b.price : sort === 'priceDesc' ? b.price - a.price : (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)), [products, collection, inStock, size, query, sort]);
+  const ShopHeading = query ? 'h1' : 'h2';
+  const activeCollection = collections.find(item => item._id === collection);
+  const filters = <div className="catalog-filter-content"><fieldset><legend>Collection</legend><label><input type="radio" name={filtersOpen ? 'mobile-collection' : 'collection'} checked={!collection} onChange={() => change('collection', '')} /> All tees</label>{collections.map(item => <label key={item._id}><input type="radio" name={filtersOpen ? 'mobile-collection' : 'collection'} checked={collection === item._id} onChange={() => change('collection', item._id)} /> {item.name}</label>)}</fieldset><fieldset><legend>Size</legend><div className="catalog-size-options">{PRODUCT_SIZES.map(item => <button type="button" key={item} aria-pressed={size === item} onClick={() => change('size', size === item ? '' : item)}>{item}</button>)}</div></fieldset><fieldset><legend>Availability</legend><label><input type="checkbox" checked={inStock} onChange={e => change('stock', e.target.checked ? 'available' : '')} /> In stock only</label></fieldset><button className="store-underlined-link" type="button" onClick={() => setParams(query ? { q: query } : {})}>Clear filters</button></div>;
+  return <div className="coastal-catalog editorial-store">{!query && <EditorialBanner campaign={/surf|sea/i.test(activeCollection?.name || '') ? 'beach' : 'frame'} title={activeCollection?.name || <>YOUR OWN<br />POINT OF VIEW.</>} description="Find the graphic that feels like you." primary compact className="catalog-campaign" />}<div className="catalog-intro"><nav aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><span>Shop</span></nav><span className="store-kicker">ORIGINAL ISLAND GRAPHICS</span><ShopHeading className="catalog-heading">{query ? `Search: ${query}` : activeCollection?.name || 'Find your everyday escape.'}</ShopHeading><p>Graphic tees for sun-soaked days and wherever the island takes you.</p></div>
+    <div className="catalog-toolbar"><button type="button" className="catalog-mobile-filter" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={17} /> Filters{(collection || size || inStock) ? ' (active)' : ''}</button><span role="status">{status === 'ready' ? `${visible.length} products` : status === 'loading' ? 'Loading tees...' : 'Products unavailable'}</span><label>Sort by <select aria-label="Sort products" value={sort} onChange={e => change('sort', e.target.value)}><option value="latest">Latest arrivals</option><option value="priceAsc">Price: low to high</option><option value="priceDesc">Price: high to low</option></select></label></div>
+    <div className="catalog-body"><aside className="catalog-sidebar" aria-label="Product filters">{filters}</aside><section className="catalog-results" aria-label="Products">{query && <button type="button" className="catalog-query" onClick={() => change('q', '')}>Clear search: {query} <X size={13} /></button>}{status === 'loading' ? <div className="catalog-skeleton" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div key={i} />)}</div> : status === 'error' ? <div className="catalog-empty" role="alert"><h2>Let's try that again.</h2><p>We couldn't load the tees.</p><button className="sun-button" type="button" onClick={() => setRetry(n => n + 1)}>Try again</button></div> : visible.length ? <div className="catalog-product-grid">{visible.map(product => <ProductCard key={product._id} product={product} />)}</div> : <div className="catalog-empty"><h2>No tees found just yet.</h2><p>Try another search or clear your filters.</p><button className="store-underlined-link" type="button" onClick={() => setParams({})}>Browse all tees</button></div>}</section></div>
+    {filtersOpen && <FilterDialog onClose={() => setFiltersOpen(false)}>{filters}</FilterDialog>}
+  </div>;
+}

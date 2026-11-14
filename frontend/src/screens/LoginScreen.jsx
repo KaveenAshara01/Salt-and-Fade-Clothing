@@ -1,3 +1,4 @@
+import EditorialBanner from '../components/EditorialBanner';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -53,7 +54,7 @@ const LoginScreen = () => {
   };
 
   return (
-    <div className="container" style={{ padding: '6rem 24px', display: 'flex', justifyContent: 'center' }}>
+    <div className="editorial-auth-layout"><EditorialBanner campaign="sunshine" title="Back to your happy place." description="Original graphics. An everyday escape." portrait /><div className="editorial-auth-form">
       <div style={{ width: '100%', maxWidth: '400px', backgroundColor: 'var(--color-bg)', padding: '3rem', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)' }}>
         <h1 className="title-medium" style={{ textAlign: 'center', marginBottom: '1.5rem', textTransform: 'uppercase' }}>Login</h1>
         <p className="subtitle" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>Welcome back to Salt & Fade.</p>
@@ -102,7 +103,7 @@ const LoginScreen = () => {
           </Link>
         </p>
       </div>
-    </div>
+    </div></div>
   );
 };
 

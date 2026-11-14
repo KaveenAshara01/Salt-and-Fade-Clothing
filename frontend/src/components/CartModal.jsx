@@ -1,14 +1,20 @@
+import useModalDialog from '../hooks/useModalDialog';
 import { useCart } from '../context/CartContext';
 import { useUser } from '../context/UserContext';
 import { X, Trash, Minus, Plus, ShoppingBag, ArrowRight, LogIn } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const CartModal = () => {
+  const { isCartOpen } = useCart();
+  return isCartOpen ? <CartPanel /> : null;
+};
+
+const CartPanel = () => {
+  const dialog = useModalDialog();
   const { isCartOpen, setIsCartOpen, cartItems, removeFromCart, updateQty, itemsPrice, shippingPrice, totalPrice } = useCart();
   const { userInfo } = useUser();
   const navigate = useNavigate();
 
-  if (!isCartOpen) return null;
 
   const handleQtyChange = (item, newQty) => {
     const maxStock = item.countInStock?.[item.size] || 0;
@@ -27,10 +33,7 @@ const CartModal = () => {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}>
-      {/* Background Overlay click to close */}
-      <div style={{ position: 'absolute', inset: 0 }} onClick={backToShopping}></div>
-      
+    <dialog ref={dialog} className="store-cart-drawer" aria-label="Shopping bag" onCancel={backToShopping} onClick={event => { if (event.target === event.currentTarget) backToShopping(); }}>
       {/* Modal Content */}
       <div className="animate-slide-in cart-modal-content">
         
@@ -40,7 +43,7 @@ const CartModal = () => {
               <ShoppingBag size={20} />
               <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Your Cart ({cartItems.length})</h2>
            </div>
-           <button onClick={backToShopping} style={{ color: 'var(--color-text-light)', cursor: 'pointer' }}>
+           <button aria-label="Close shopping bag" onClick={backToShopping} style={{ color: 'var(--color-text-light)', cursor: 'pointer' }}>
               <X size={24} />
            </button>
         </div>
@@ -61,14 +64,14 @@ const CartModal = () => {
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
                       <h4 style={{ fontWeight: 600 }}>{item.name}</h4>
-                      <button onClick={() => removeFromCart(item.product, item.size)} style={{ color: 'var(--color-error)', opacity: 0.7 }}><Trash size={16} /></button>
+                      <button aria-label={`Remove ${item.name} from bag`} onClick={() => removeFromCart(item.product, item.size)} style={{ color: 'var(--color-error)', opacity: 0.7 }}><Trash size={16} /></button>
                     </div>
                     <p style={{ fontSize: '0.85rem', color: 'var(--color-text-light)', marginBottom: '0.75rem' }}>Size: {item.size}</p>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--color-border)', borderRadius: '4px', padding: '2px 8px' }}>
-                        <button onClick={() => handleQtyChange(item, item.qty - 1)} style={{ cursor: 'pointer', color: 'var(--color-text)' }}><Minus size={14} /></button>
+                        <button aria-label={`Decrease quantity of ${item.name}`} disabled={item.qty <= 1} onClick={() => handleQtyChange(item, item.qty - 1)} style={{ cursor: 'pointer', color: 'var(--color-text)' }}><Minus size={14} /></button>
                         <span style={{ fontSize: '0.9rem', fontWeight: 600, minWidth: '20px', textAlign: 'center' }}>{item.qty}</span>
-                        <button onClick={() => handleQtyChange(item, item.qty + 1)} style={{ cursor: 'pointer', color: 'var(--color-text)' }}><Plus size={14} /></button>
+                        <button aria-label={`Increase quantity of ${item.name}`} disabled={item.qty >= (item.countInStock?.[item.size] || 0)} onClick={() => handleQtyChange(item, item.qty + 1)} style={{ cursor: 'pointer', color: 'var(--color-text)' }}><Plus size={14} /></button>
                       </div>
                       <span style={{ fontWeight: 600 }}>Rs. {(item.price * item.qty).toLocaleString()}</span>
                     </div>
@@ -97,7 +100,7 @@ const CartModal = () => {
                 <span>Rs. {itemsPrice.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)' }}>
-                <span>Delivery Charge {shippingPrice === 0 ? <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>(Free)</span> : (cartItems.reduce((acc, i) => acc + i.qty, 0) < 3 ? '(Fixed)' : '(Bulky)')}</span>
+                <span>Delivery Charge {shippingPrice === 0 ? <span style={{ color: 'var(--brand-blue-text)', fontWeight: 700 }}>(Free)</span> : (cartItems.reduce((acc, i) => acc + i.qty, 0) < 3 ? '(Fixed)' : '(Bulky)')}</span>
                 <span>Rs. {shippingPrice.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700, marginTop: '0.5rem', borderTop: '1px solid #eee', paddingTop: '1rem' }}>
@@ -117,7 +120,7 @@ const CartModal = () => {
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };
 

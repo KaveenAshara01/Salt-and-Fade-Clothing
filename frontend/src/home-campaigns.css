@@ -1,4 +1,38 @@
 /* Campaign / product rhythm. Existing navigation and category styling are retained. */
+#root .campaign-slideshow { position: relative; overflow: hidden; background: #dceef4; }
+#root .campaign-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .65s ease, visibility .65s; }
+#root .campaign-slide:first-child { position: relative; }
+#root .campaign-slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 1; }
+#root .campaign-slide .campaign-banner { height: 100%; }
+#root .campaign-slide:not(:first-child) .campaign-banner picture { height: 100%; aspect-ratio: auto; }
+#root .campaign-slide-controls { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; padding: 3px 8px; gap: 2px; border: 1px solid #ffffff60; border-radius: 30px; background: #002c4b80; color: #fff; }
+#root .campaign-slide-controls button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; background: transparent; color: inherit; border-radius: 50%; cursor: pointer; }
+#root .campaign-slide-controls button:hover { background: #ffffff25; }
+#root .campaign-slide-dot span { width: 7px; height: 7px; border-radius: 50%; background: #ffffff70; transition: width .35s ease, background .35s ease; }
+#root .campaign-slide-dot[aria-pressed='true'] span { width: 22px; border-radius: 8px; background: var(--brand-yellow); }
+@media (prefers-reduced-motion: no-preference) {
+  #root .campaign-home [data-motion] { opacity: 0; translate: 0 22px; transition: opacity .7s ease var(--motion-delay, 0ms), translate .7s cubic-bezier(.2,.65,.3,1) var(--motion-delay, 0ms); }
+  #root .campaign-home [data-motion].motion-visible,
+  #root .campaign-home [data-motion]:focus-within { opacity: 1; translate: 0 0; }
+  #root .campaign-slide .campaign-banner-copy > * { opacity: 0; translate: 0 16px; transition: opacity .65s ease, translate .65s ease; }
+  #root .campaign-slide.is-active .campaign-banner-copy > * { opacity: 1; translate: 0 0; transition-delay: .2s; }
+  #root .campaign-slide.is-active .campaign-banner-copy > :nth-child(2) { transition-delay: .28s; }
+  #root .campaign-slide.is-active .campaign-banner-copy > :nth-child(3) { transition-delay: .36s; }
+  #root .campaign-slide.is-active .campaign-banner-copy > :nth-child(4) { transition-delay: .44s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #root .campaign-home :is(.text-link, .sun-button, .home-story-tiles a) svg { transition: transform .3s ease; }
+  #root .campaign-home :is(.text-link, .sun-button, .home-story-tiles a):hover svg { transform: translate(3px, -3px); }
+  #root .campaign-home .collection-discovery-card img { transition: transform .65s cubic-bezier(.2,.65,.3,1); }
+  #root .campaign-home .collection-discovery-card:hover img { transform: scale(1.035); }
+}
+@media (max-width: 600px) {
+  #root .campaign-slide-controls { bottom: 12px; }
+  #root .campaign-slide-controls button { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #root .campaign-slideshow *, #root .campaign-home [data-motion] { animation: none !important; transition: none !important; }
+}
 @font-face { font-family: 'Fraunces'; src: url('/fonts/fraunces-italic-600.ttf') format('truetype'); font-style: italic; font-weight: 600; font-display: swap; }
 #root .campaign-banner { position: relative; isolation: isolate; overflow: hidden; background: #dceef4; }
 #root .campaign-banner picture { display: block; aspect-ratio: 12 / 5; }
@@ -7,7 +41,7 @@
 #root .campaign-banner-copy { position: absolute; z-index: 1; left: clamp(24px, 5vw, 96px); top: 50%; transform: translateY(-50%); width: min(40%, 580px); color: #fff; }
 #root .campaign-banner-copy .eyebrow { color: #fff; font-size: 11px; letter-spacing: 1.5px; }
 #root .campaign-banner-copy :is(h1, h2) { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-style: italic; font-optical-sizing: auto; text-transform: none; font-size: clamp(40px, 5.8vw, 104px); line-height: 1; letter-spacing: -2px; margin: 18px 0; color: inherit; }
-#root .campaign-banner-copy :is(h1, h2) em { color: var(--brand-yellow); font-style: inherit; }
+#root .campaign-banner-copy :is(h1, h2) em { color: inherit; font-style: inherit; }
 #root .campaign-banner-copy p { font: 400 14px/1.7 Arial, sans-serif; max-width: 320px; margin-bottom: 24px; }
 #root .campaign-banner .sun-button { padding: 13px 22px; gap: 20px; }
 #root .campaign-banner--pool .campaign-banner-copy { color: #fff; }
@@ -19,7 +53,7 @@
 #root .campaign-banner--artwork a { display: block; }
 #root .campaign-banner--artwork a:focus-visible { outline-offset: -5px; }
 @media (min-width: 601px) {
-  #root .campaign-banner--surf picture { aspect-ratio: auto; height: min(820px, calc(100svh - 96px)); min-height: 560px; }
+  #root .campaign-banner--surf picture { aspect-ratio: auto; height: clamp(420px, 58svh, 600px); min-height: 0; }
   #root .campaign-banner--surf .campaign-banner-copy { top: 42%; }
 }
 
@@ -29,9 +63,9 @@
 #root .home-carousel-actions { display: flex; gap: 28px; align-items: center; }
 #root .home-carousel-controls { display: flex; gap: 6px; }
 #root .home-carousel-controls button { width: 40px; height: 40px; border: 1px solid #ccc; border-radius: 50%; display: grid; place-items: center; color: #000; background: #fff; }
-#root .home-carousel-controls button:hover:not(:disabled) { background: var(--brand-yellow); border-color: var(--brand-yellow); }
+#root .home-carousel-controls button:hover:not(:disabled) { background: #f3f7fa; border-color: var(--brand-blue-text); }
 #root .home-carousel-controls button:disabled { opacity: .3; cursor: not-allowed; }
-#root .home-product-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 18px) / 4); gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#root .home-product-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 18px) / 4); gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
 #root .home-product-rail::-webkit-scrollbar { display: none; }
 #root .home-product-rail > .sun-product { min-width: 0; scroll-snap-align: start; }
 #root .home-product-rail .sun-product-photo { aspect-ratio: 3 / 4; }
@@ -80,10 +114,12 @@
   #root .home-story-tiles { grid-template-columns: 1fr; gap: 16px; padding: 32px 20px 8px; }
   #root .home-story-tiles span { font-size: 24px; }
   #root .campaign-banner picture { aspect-ratio: 9 / 14; }
-  #root .campaign-banner--surf picture { aspect-ratio: auto; }
-  #root .campaign-banner--surf picture img { height: auto; object-fit: contain; }
+  #root .campaign-banner--surf picture { aspect-ratio: auto; height: clamp(460px, 62svh, 520px); }
+  #root .campaign-banner--surf picture img { height: 100%; object-fit: cover; object-position: center 50%; }
   #root .campaign-banner-copy { left: 24px; right: 24px; top: 30px; transform: none; width: auto; }
   #root .campaign-banner-copy :is(h1, h2) { font-size: clamp(38px, 10.4vw, 54px); line-height: 1.02; letter-spacing: -1px; margin: 12px 0; }
+  #root .campaign-slideshow .campaign-banner-copy { top: 24px; }
+  #root .campaign-slideshow .campaign-banner-copy :is(h1, h2) { font-size: clamp(34px, 9.5vw, 44px); }
   #root .campaign-banner-copy .eyebrow { font-size: 9px; letter-spacing: 1px; }
   #root .campaign-banner-copy p { font-size: 12px; line-height: 1.5; margin-bottom: 16px; max-width: 270px; }
   #root .campaign-banner .sun-button { padding: 11px 16px; min-height: 42px; font-size: 10px; }
@@ -108,3 +144,7 @@
 @media (prefers-reduced-motion: reduce) {
   #root .home-product-rail *, #root .campaign-banner *, #root .home-story-tiles *, #root .home-lifestyle-rail * { transition: none; animation: none; }
 }
+
+/* Rotation stays unobtrusive; keyboard users can still pause the slideshow. */
+#root .campaign-rotation-toggle { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#root .campaign-rotation-toggle:focus-visible { z-index: 4; top: 12px; right: 12px; width: auto; height: auto; margin: 0; padding: 10px 14px; clip-path: none; background: #fff; color: #111; font: 500 12px/1.5 Arial,sans-serif; }

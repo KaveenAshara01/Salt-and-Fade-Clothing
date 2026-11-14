@@ -1,27 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Menu, X, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
+import { ShoppingBag, User, Menu, X, ArrowUpRight, ChevronDown, Search } from 'lucide-react';
 import axios from 'axios';
 import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
 import './header.css';
+import StoreSearch from './StoreSearch';
+import DeliveryTicker from './DeliveryTicker';
 
-export const Brand = () => <img className="original-brand" src="/images/salt-fade-bright.svg" alt="Salt & Fade" />;
+export const Brand = () => <span className="salt-brand"><img className="original-brand" src="/images/salt-fade-bright.svg" alt="" /><span className="salt-brand-wordmark">SALT &amp; FADE<small>ISLAND WEAR / SRI LANKA</small></span></span>;
 const Header = () => {
   const { userInfo, logout } = useUser();
-  const { clearCart, cartItems } = useCart();
+  const { clearCart, cartItems, setIsCartOpen } = useCart();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [collections, setCollections] = useState([]);
   const header = useRef(null);
   const menuToggle = useRef(null);
+  const collectionCloseTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(collectionCloseTimer.current), []);
+  const openCollectionsOnHover = event => {
+    if (event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 1025px) and (hover: hover)').matches) return;
+    window.clearTimeout(collectionCloseTimer.current);
+    event.currentTarget.open = true;
+  };
+  const closeCollectionsOnLeave = event => {
+    if (event.pointerType !== 'mouse') return;
+    const menu = event.currentTarget;
+    window.clearTimeout(collectionCloseTimer.current);
+    collectionCloseTimer.current = window.setTimeout(() => {
+      if (!menu.contains(document.activeElement)) menu.open = false;
+    }, 180);
+  };
   const navigate = useNavigate();
   const location = useLocation();
   useEffect(() => { axios.get('/api/collections').then(({ data }) => setCollections(data)).catch(() => {}); }, []);
-  useEffect(() => { setOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => { setOpen(false); setSearchOpen(false); header.current?.querySelectorAll('details[open]').forEach(node => node.open = false); }, [location.pathname, location.search]);
   useEffect(() => {
-    if (!open) return;
-    const onKey = e => { if (e.key === 'Escape') { setOpen(false); menuToggle.current?.focus(); } };
-    const onOutsideClick = e => { if (!header.current?.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') { setOpen(false); header.current?.querySelectorAll('details[open]').forEach(node => node.open = false); menuToggle.current?.focus(); } };
+    const onOutsideClick = e => { if (!header.current?.contains(e.target)) { setOpen(false); header.current?.querySelectorAll('details[open]').forEach(node => node.open = false); } };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onOutsideClick);
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOutsideClick); };
@@ -34,16 +51,17 @@ const Header = () => {
   }, []);
   const signOut = () => { setOpen(false); clearCart(); logout(); navigate('/'); };
   return <header ref={header} id="storefront-header" className="sun-header">
-    <div className="sun-announcement"><span>COMPLIMENTARY DELIVERY ON ORDERS OF RS. 9,000 AND ABOVE</span></div>
+    <DeliveryTicker />
       <div className="sun-nav container">
         <div className="sun-nav-actions sun-nav-utilities">
           <button ref={menuToggle} type="button" className="sun-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="sun-mobile-menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
           {userInfo ? <details className="sun-account sun-desktop-account" key={location.pathname + location.search}><summary aria-label="Account menu"><User size={24} /></summary><div className="sun-account-menu"><Link to="/profile">My account & orders</Link>{userInfo.isAdmin && <><Link to="/admin/productlist">Inventory</Link><Link to="/admin/collectionlist">Collections</Link><Link to="/admin/orderlist">Orders</Link><Link to="/admin/settings">Settings</Link></>}<button onClick={signOut}>Sign out</button></div></details> : <Link className="sun-desktop-account" to="/login" aria-label="Sign in"><User size={24} /></Link>}
-          <Link className="sun-info-link" to="/about" aria-label="About Salt & Fade"><Info size={24} /></Link>
+          <button className="sun-search-toggle" type="button" aria-label="Search the store" onClick={() => { setOpen(false); setSearchOpen(true); }}><Search size={23} /></button>
         </div>
         <nav className="sun-desktop-nav sun-nav-left" aria-label="Shop navigation">
+          <Link to="/">Home</Link>
           <Link to="/products?sort=latest">New arrivals</Link>
-          <details className="collection-menu" key={location.pathname + location.search}><summary>Collections <ChevronDown size={13} /></summary><div className="collection-menu-panel"><Link to="/products">All T-shirts <ArrowUpRight size={15} /></Link>{collections.map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}>{collection.name}<ArrowUpRight size={15} /></Link>)}</div></details>
+          <details className="collection-menu" onPointerEnter={openCollectionsOnHover} onPointerLeave={closeCollectionsOnLeave} key={location.pathname + location.search}><summary>Collections <ChevronDown size={13} /></summary><div className="collection-menu-panel store-mega-menu"><div><span className="store-kicker">EXPLORE THE SHOP</span><Link to="/products?sort=latest">New arrivals</Link><Link to="/products">All graphic tees</Link><Link to="/products?stock=available">Available now</Link></div><div><span className="store-kicker">OUR COLLECTIONS</span>{collections.map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}>{collection.name}</Link>)}</div><Link className="store-mega-story" to="/about"><img src="/images/campaigns/tennis-mobile.jpg" alt="Salt & Fade tees, courtside" /><span>Made for days outside <ArrowUpRight size={15} /></span></Link></div></details>
         </nav>
         <Link className="sun-brand-link" to="/" aria-label="Salt & Fade home"><Brand /></Link>
         <nav className="sun-desktop-nav sun-nav-right" aria-label="About and contact">
@@ -51,7 +69,7 @@ const Header = () => {
           <a href="https://wa.me/94771070544" target="_blank" rel="noreferrer">Contact</a>
         </nav>
         <div className="sun-nav-actions">
-          <Link className="sun-cart" to="/cart" aria-label={`Shopping bag, ${cartItems.reduce((sum, item) => sum + Number(item.qty || 0), 0)} items`}><ShoppingBag size={28} /><span>{cartItems.reduce((sum, item) => sum + Number(item.qty || 0), 0)}</span></Link>
+          <button type="button" className="sun-cart" onClick={() => setIsCartOpen(true)} aria-label={`Shopping bag, ${cartItems.reduce((sum, item) => sum + Number(item.qty || 0), 0)} items`}><ShoppingBag size={28} /><span>{cartItems.reduce((sum, item) => sum + Number(item.qty || 0), 0)}</span></button>
         </div>
       </div>
       {open && <nav id="sun-mobile-menu" className="sun-mobile-nav" aria-label="Mobile navigation" onClick={event => { if (event.target.closest('a')) setOpen(false); }}>
@@ -62,6 +80,7 @@ const Header = () => {
         <a href="https://wa.me/94771070544" target="_blank" rel="noreferrer">Contact <ArrowUpRight size={18} /></a>
         {userInfo ? <details className="sun-mobile-group"><summary>Your account <ChevronDown size={18} /></summary><div><Link to="/profile">My account & orders</Link>{userInfo.isAdmin && <><Link to="/admin/productlist">Inventory</Link><Link to="/admin/collectionlist">Manage collections</Link><Link to="/admin/orderlist">Orders</Link><Link to="/admin/settings">Settings</Link></>}<button type="button" onClick={signOut}>Sign out</button></div></details> : <Link to="/login">Sign in <User size={18} /></Link>}
       </nav>}
+      {searchOpen && <StoreSearch onClose={() => setSearchOpen(false)} />}
     </header>;
 };
 export default Header;

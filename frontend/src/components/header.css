@@ -12,7 +12,7 @@
 #storefront-header .sun-announcement {
   min-height: 36px;
   padding: 10px 16px;
-  background: #fed925;
+  background: var(--brand-gold, #fed925);
   color: #000;
   font: 700 11px/16px Arial, sans-serif;
   letter-spacing: 0;

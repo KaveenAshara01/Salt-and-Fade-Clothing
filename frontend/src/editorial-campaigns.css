@@ -1,0 +1,112 @@
+/* Dedicated desktop outpaints and portrait mobile compositions; copy stays in HTML. */
+#root .editorial-picture { display: block; width: 100%; height: 100%; }
+#root .editorial-picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html[data-storefront='graphic'] #root .editorial-banner { position: relative; overflow: hidden; isolation: isolate; background: #327caf; color: #fff; }
+html[data-storefront='graphic'] #root .editorial-banner > picture { height: clamp(420px,42vw,600px); }
+html[data-storefront='graphic'] #root .editorial-banner img { object-position: right top; }
+html[data-storefront='graphic'] #root .editorial-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#00182570,transparent 72%); z-index: 0; pointer-events: none; }
+html[data-storefront='graphic'] #root .editorial-banner-copy { position: absolute; left: 5%; top: 50%; transform: translateY(-50%); z-index: 1; width: 41%; }
+html[data-storefront='graphic'] #root .editorial-banner-copy :is(h1,h2) { color: #fff; font: 500 clamp(34px,4.2vw,64px)/1.05 'Barlow',Arial,sans-serif; letter-spacing: -.6px; text-transform: uppercase; margin: 20px 0; }
+html[data-storefront='graphic'] #root .editorial-banner-copy p { color: #fff; font: 400 16px/1.7 'Barlow',Arial,sans-serif; max-width: 360px; margin-bottom: 24px; }
+html[data-storefront='graphic'] #root .editorial-banner-copy .store-kicker { color: #fff; }
+html[data-storefront='graphic'] #root .editorial-banner-copy .sun-button { display: inline-flex; align-items: center; gap: 20px; }
+html[data-storefront='graphic'] #root .editorial-banner--compact > picture { height: 380px; }
+html[data-storefront='graphic'] #root .editorial-banner--compact .editorial-banner-copy :is(h1,h2) { font-size: clamp(32px,3.6vw,52px); }
+html[data-storefront='graphic'] #root .catalog-campaign { margin-inline: -32px; }
+html[data-storefront='graphic'] #root .catalog-intro .catalog-heading { font: 500 clamp(26px,3vw,38px)/1.2 'Barlow',Arial,sans-serif; text-transform: none; letter-spacing: -.6px; margin: 12px 0; }
+html[data-storefront='graphic'] #root .sun-about .sun-story h2 { font-size: clamp(35px,4vw,55px); line-height: 1.1; margin: 20px 0; }
+html[data-storefront='graphic'] #root .sun-about .story-photo { overflow: hidden; }
+html[data-storefront='graphic'] #root .sun-about .story-photo > picture { aspect-ratio: 3 / 4; }
+html[data-storefront='graphic'] #root .sun-about .story-photo img { height: 100%; object-fit: cover; }
+html[data-storefront='graphic'] #root .about-lifestyle > picture { aspect-ratio: 3 / 4; }
+html[data-storefront='graphic'] #root .about-lifestyle > picture > img { width: 100%; height: 100%; object-fit: cover; }
+html[data-storefront='graphic'] #root .street-about-photos > .editorial-picture { position: absolute; width: 65%; height: 78%; border-radius: 30px; overflow: hidden; }
+html[data-storefront='graphic'] #root .street-about-photos > .editorial-picture:first-child { left: 0; top: 0; }
+html[data-storefront='graphic'] #root .street-about-photos > .editorial-picture:last-child { bottom: 0; right: 0; width: 55%; height: 72%; }
+html[data-storefront='graphic'] #root .street-about-photos > .editorial-picture > img { position: static; inset: auto; width: 100%; height: 100%; border-radius: inherit; }
+html[data-storefront='graphic'] #root .street-promotions > a > .editorial-picture { height: 100%; }
+html[data-storefront='graphic'] #root .street-promotions > a img { object-position: center 70%; }
+html[data-storefront='graphic'] #root .product-lifestyle-campaign { margin-top: 20px; }
+html[data-storefront='graphic'] #root .editorial-auth-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); max-width: 1600px; margin: auto; }
+html[data-storefront='graphic'] #root .editorial-auth-form { display: flex; align-items: center; justify-content: center; padding: 35px 20px; min-width: 0; }
+html[data-storefront='graphic'] #root .editorial-auth-form > div { padding: 24px !important; }
+html[data-storefront='graphic'] #root .editorial-auth-layout > .editorial-banner { min-height: 720px; }
+html[data-storefront='graphic'] #root .editorial-auth-layout > .editorial-banner > picture { height: 100%; position: absolute; inset: 0; }
+html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy { top: 38px; left: 32px; right: 32px; width: auto; transform: none; }
+html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy h2 { max-width: 13ch; font-size: clamp(30px,3vw,45px); }
+html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy p { max-width: 300px; }
+html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner::after { background: linear-gradient(#00182560,transparent 55%); }
+/* New hero files have matching left-side desktop and upper mobile copy space. */
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner picture { aspect-ratio: auto; height: clamp(500px,74svh,760px); }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow picture img { object-position: right top; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner--tennis { display: block; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner--tennis .campaign-banner-copy { position: absolute; padding: 0; color: #fff; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner--tennis .eyebrow { color: #fff; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner--tennis::after { display: block; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy { left: 5%; right: auto; top: 48%; transform: translateY(-50%); width: 43%; text-align: left; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: clamp(40px,4.5vw,66px); }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy .eyebrow { text-align: left; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-buttons { justify-content: flex-start; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy p { margin-left: 0; max-width: 420px; }
+html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner::after { background: linear-gradient(90deg,#00182560,transparent 70%); }
+html[data-storefront='graphic'] #root .street-image-campaign-copy { align-items: flex-start; text-align: left; left: 5%; }
+html[data-storefront='graphic'] #root .street-image-campaign-copy h2 { font-size: clamp(40px,4.5vw,66px); }
+@media (max-width: 760px) {
+ html[data-storefront='graphic'] #root .catalog-campaign { margin-inline: -16px; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout { grid-template-columns: 1fr; }
+ html[data-storefront='graphic'] #root .editorial-auth-form { grid-row: 1; padding: 25px 12px; }
+ html[data-storefront='graphic'] #root .editorial-auth-form > div { max-width: 430px !important; padding: 18px !important; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout > .editorial-banner { min-height: 0; aspect-ratio: 3 / 4; max-height: none; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy { top: 25px; left: 24px; }
+}
+@media (max-width: 600px) {
+ html[data-storefront='graphic'] #root .editorial-banner > picture { height: auto; aspect-ratio: 3 / 4; }
+ html[data-storefront='graphic'] #root .editorial-banner--compact > picture { aspect-ratio: 3 / 4; height: auto; }
+ html[data-storefront='graphic'] #root .editorial-banner img { object-position: center; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy { left: 24px; right: 24px; top: 24px; width: auto; transform: none; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy :is(h1,h2),html[data-storefront='graphic'] #root .editorial-banner--compact .editorial-banner-copy :is(h1,h2) { font-size: clamp(30px,8.5vw,40px); margin: 13px 0; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy p { font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+ html[data-storefront='graphic'] #root .editorial-banner::after { background: linear-gradient(#00182560,transparent 50%); }
+ html[data-storefront='graphic'] #root .editorial-banner-copy .store-kicker { font-size: 8px; letter-spacing: 1px; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy .sun-button { min-height: 42px; padding: 11px 16px; font-size: 10px; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner picture { height: auto; aspect-ratio: 3 / 4; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner picture img { object-position: center; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy { left: 20px; right: 20px; top: 20px; width: auto; transform: none; text-align: center; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: clamp(31px,8.7vw,39px); margin: 12px 0 16px; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy .eyebrow { text-align: center; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy p { display: none; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-buttons { justify-content: center; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner::after { background: linear-gradient(#00182560,transparent 55%); }
+ html[data-storefront='graphic'] #root .street-image-campaign picture { height: auto; aspect-ratio: 3 / 4; }
+ html[data-storefront='graphic'] #root .street-image-campaign-copy { inset: 22px 20px auto; align-items: center; text-align: center; }
+ html[data-storefront='graphic'] #root .street-image-campaign-copy h2 { font-size: 34px; margin: 14px 0 18px; }
+ html[data-storefront='graphic'] #root .street-image-campaign-copy .store-kicker { font-size: 9px; }
+ html[data-storefront='graphic'] #root .street-image-campaign-copy .sun-button { min-height: 42px; padding: 11px 16px; font-size: 10px; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy h2 { font-size: 32px; max-width: 15ch; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy p { font-size: 12px; }
+}
+@media (max-width: 360px) {
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy .eyebrow { display: none; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: 28px; margin-top: 0; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy { top: 18px; left: 18px; right: 18px; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy p { font-size: 12px; }
+}
+
+/* Keep mobile hero copy entirely above the raised hand / pool subject. */
+@media (max-width: 600px) {
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy { top: 18px; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy .eyebrow { display: none; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: clamp(27px,8.2vw,36px); margin: 0 0 12px; }
+}
+@media (max-width: 360px) {
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy { top: 16px; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: 26px; }
+}
+
+@media (max-width: 360px) {
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy { top: 12px; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy .sun-button-secondary { display: none; }
+ html[data-storefront='graphic'] #root .street-home .campaign-slideshow .campaign-banner-copy :is(h1,h2) { font-size: 25px; }
+ html[data-storefront='graphic'] #root .editorial-banner-copy :is(h1,h2),html[data-storefront='graphic'] #root .editorial-banner--compact .editorial-banner-copy :is(h1,h2) { font-size: 28px; margin: 10px 0; }
+ html[data-storefront='graphic'] #root .editorial-auth-layout .editorial-banner-copy p { max-width: 200px; }
+}

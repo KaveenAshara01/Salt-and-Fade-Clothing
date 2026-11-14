@@ -1,0 +1,287 @@
+{
+  "1440": {
+    "home": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-desktop-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-desktop-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/skate-desktop-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false,
+      "copyEndFraction": 0.75
+    },
+    "products": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-desktop-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "about": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-desktop-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "login": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    },
+    "register": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    }
+  },
+  "productBanner": true,
+  "390": {
+    "home": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/skate-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false,
+      "copyEndFraction": 0.2775841346153846
+    },
+    "products": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "about": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "login": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    },
+    "register": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    }
+  },
+  "320": {
+    "home": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/skate-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false,
+      "copyEndFraction": 0.4199809565663224
+    },
+    "products": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "about": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/beach-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        },
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": false
+    },
+    "login": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    },
+    "register": {
+      "overflow": false,
+      "h1": 1,
+      "photos": [
+        {
+          "src": "http://127.0.0.1:5173/images/campaigns/november-editorial/frame-mobile-v1.jpg",
+          "loaded": true
+        }
+      ],
+      "form": true
+    }
+  },
+  "runtimeErrors": [],
+  "final320Hero": {
+    "first": {
+      "copyEndFraction": 0.2882882882882883,
+      "source": "http://127.0.0.1:5173/images/campaigns/november-editorial/sunshine-mobile-v1.jpg"
+    },
+    "afterSwipe": {
+      "active": "2 of 2",
+      "source": "http://127.0.0.1:5173/images/campaigns/november-editorial/float-mobile-v1.jpg",
+      "controls": 0,
+      "overflow": false
+    },
+    "runtimeErrors": []
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "1440": {
+    "pinned": true,
+    "coverMoves": true,
+    "coverAbove": true,
+    "zoomIncreases": true,
+    "darkens": true,
+    "overflow": false,
+    "reverseResets": true,
+    "midBannerPins": true,
+    "productLinksAccessible": true,
+    "reducedStatic": true,
+    "footerReachable": true
+  },
+  "390": {
+    "pinned": true,
+    "coverMoves": true,
+    "coverAbove": true,
+    "zoomIncreases": true,
+    "darkens": true,
+    "overflow": false,
+    "reverseResets": true,
+    "midBannerPins": true,
+    "productLinksAccessible": true,
+    "reducedStatic": true,
+    "footerReachable": true
+  },
+  "320": {
+    "pinned": true,
+    "coverMoves": true,
+    "coverAbove": true,
+    "zoomIncreases": true,
+    "darkens": true,
+    "overflow": false,
+    "reverseResets": true,
+    "midBannerPins": true,
+    "productLinksAccessible": true,
+    "reducedStatic": true,
+    "footerReachable": true
+  },
+  "runtimeErrors": []
+}

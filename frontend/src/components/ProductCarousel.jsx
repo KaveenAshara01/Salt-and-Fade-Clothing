@@ -1,14 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import QuickShop from './QuickShop';
 
 const money = value => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(value);
 export function ProductCard({ product }) {
   const soldOut = !product.countInStock || Object.values(product.countInStock).reduce((sum, n) => sum + Number(n), 0) === 0;
-  return <Link className="sun-product" to={`/product/${product._id}`}><div className="sun-product-photo"><img loading="lazy" src={product.images?.[0]?.url || '/images/salt-fade-bright.svg'} alt={product.name} />{product.images?.[1]?.url && <img className="product-alternate" src={product.images[1].url} alt="" loading="lazy" />}{soldOut && <span className="product-label">Sold out</span>}<span className="product-view">View tee <ArrowUpRight size={17} /></span></div><div className="sun-product-info"><h3>{product.name}</h3><span>{money(product.price)}</span></div></Link>;
+  const [quickShop, setQuickShop] = useState(false);
+  return <article className="sun-product">
+    <div className="sun-product-photo"><Link className="sun-product-image-link" to={`/product/${product._id}`}><img loading="lazy" src={product.images?.[0]?.url || '/images/salt-fade-bright.svg'} alt={product.name} />{product.images?.[1]?.url && <img className="product-alternate" src={product.images[1].url} alt="" loading="lazy" />}</Link>{soldOut && <span className="product-label">Sold out</span>}{!soldOut && <button className="product-view" type="button" onClick={() => setQuickShop(true)} aria-label={`Quick shop ${product.name}`}>Quick shop <ArrowUpRight size={16} /></button>}</div>
+    <Link className="sun-product-info" to={`/product/${product._id}`}><span className="product-collection-name">{product.collectionRef?.name || 'Island graphic tee'}</span><h3>{product.name}</h3><span>{money(product.price)}</span></Link>
+    {quickShop && <QuickShop product={product} onClose={() => setQuickShop(false)} />}
+  </article>;
 }
 
-export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIRTS', products, children, status = 'ready', to = '/products?sort=latest', campaign }) {
+export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIRTS', products, children, status = 'ready', to = '/products?sort=latest', campaign, description }) {
   const rail = useRef(null);
   const id = useId();
   const productKey = products.map(product => product._id).join(',');
@@ -28,7 +34,7 @@ export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIR
   }, [productKey, status]);
   const browse = direction => rail.current?.scrollBy({ left: direction * rail.current.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   return <section className={`home-product-carousel container${campaign ? ' home-product-carousel--mixed' : ''}`} aria-labelledby={`${id}-title`}>
-    <div className="home-carousel-heading"><div><span className="eyebrow">{eyebrow}</span><h2 id={`${id}-title`}>{title}</h2></div><div className="home-carousel-actions"><Link className="text-link" to={to}>Shop all <ArrowUpRight size={17} /></Link><div className="home-carousel-controls"><button type="button" onClick={() => browse(-1)} disabled={edges.start || !products.length || status !== 'ready'} aria-label={`Previous ${title}`} aria-controls={`${id}-rail`}><ChevronLeft size={18} /></button><button type="button" onClick={() => browse(1)} disabled={edges.end || !products.length || status !== 'ready'} aria-label={`Next ${title}`} aria-controls={`${id}-rail`}><ChevronRight size={18} /></button></div></div></div>
+    <div className="home-carousel-heading"><div><span className="eyebrow">{eyebrow}</span><h2 id={`${id}-title`}>{title}</h2>{description && <p className="home-carousel-description">{description}</p>}</div><div className="home-carousel-actions"><Link className="text-link" to={to}>Shop all <ArrowUpRight size={17} /></Link><div className="home-carousel-controls"><button type="button" onClick={() => browse(-1)} disabled={edges.start || !products.length || status !== 'ready'} aria-label={`Previous ${title}`} aria-controls={`${id}-rail`}><ChevronLeft size={18} /></button><button type="button" onClick={() => browse(1)} disabled={edges.end || !products.length || status !== 'ready'} aria-label={`Next ${title}`} aria-controls={`${id}-rail`}><ChevronRight size={18} /></button></div></div></div>
     {children}
     <div className="home-carousel-row">
       {campaign && <Link className="home-carousel-campaign" to={campaign.to || to} aria-label={`Explore ${title}`}><img src={campaign.src} alt={campaign.alt} loading="lazy" style={{ '--campaign-position': campaign.position || 'center' }} /></Link>}

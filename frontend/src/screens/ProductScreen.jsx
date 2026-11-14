@@ -1,3 +1,4 @@
+import EditorialBanner from '../components/EditorialBanner';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
@@ -121,6 +122,7 @@ const ProductScreen = () => {
       </div>
       {related.length > 0 && <section className="pdp-related" aria-labelledby="pdp-related-title"><div className="pdp-related-heading"><div><span className="pdp-kicker">KEEP EXPLORING</span><h2 id="pdp-related-title">In good company.</h2></div><Link className="pdp-inline-link" to={collectionPath}>Explore the collection<ArrowUpRight size={17} /></Link></div><div className="pdp-related-grid">{related.map(item => <Link key={item._id} className="pdp-related-card" to={`/product/${item._id}`}><div><img src={item.images?.[0]?.url || '/images/salt-fade-bright.svg'} alt={item.name} loading="lazy" />{totalStock(item) === 0 && <span>Sold out</span>}<ArrowUpRight size={19} /></div><h3>{item.name}</h3><p>{money(item.price)}</p></Link>)}</div></section>}
     </div>
+    <EditorialBanner campaign="float" title={<>GOOD DAYS,<br />ON REPEAT.</>} description="Meet your next everyday favourite." cta="Explore all tees" compact className="product-lifestyle-campaign" />
     {modal && <dialog ref={dialog} className={`pdp-dialog pdp-dialog-${modal}`} aria-labelledby="pdp-dialog-title" onCancel={() => setModal(null)} onClick={event => { if (event.target === event.currentTarget) setModal(null); }}><div className="pdp-dialog-content"><div className="pdp-dialog-heading"><h2 id="pdp-dialog-title">{modal === 'size' ? 'Size guide' : product.name}</h2><button autoFocus aria-label="Close dialog" onClick={() => setModal(null)}><X size={22} /></button></div><div className="pdp-dialog-image"><img src={modal === 'size' ? product.sizeChart.url : mainImage} alt={modal === 'size' ? `${product.name} size chart` : `${product.name}, enlarged view ${imageIndex + 1}`} /></div>{modal === 'image' && images.length > 1 && <div className="pdp-dialog-navigation"><button className="pdp-inline-link" onClick={() => changeImage(-1)}><ChevronLeft size={18} />Previous</button><span aria-live="polite">{imageIndex + 1} / {images.length}</span><button className="pdp-inline-link" onClick={() => changeImage(1)}>Next<ChevronRight size={18} /></button></div>}</div></dialog>}
   </div>;
 };
