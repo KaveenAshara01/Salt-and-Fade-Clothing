@@ -23,6 +23,10 @@ const ProductEditScreen = () => {
   const isCreateMode = !productId || productId === 'create';
   const [collectionId, setCollectionId] = useState('');
   const [collections, setCollections] = useState([]);
+  const [isPreorder, setIsPreorder] = useState(false);
+  const [preorderHandlingPercent, setPreorderHandlingPercent] = useState(0);
+  const [preorderLimit, setPreorderLimit] = useState(1);
+  const [preorderReserved, setPreorderReserved] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -51,7 +55,7 @@ const ProductEditScreen = () => {
     const fetchCollections = async () => {
       try {
         const { data } = await axios.get('/api/collections');
-        setCollections(data);
+        setCollections(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error('Error fetching collections:', err);
       }
@@ -63,6 +67,10 @@ const ProductEditScreen = () => {
         const { data } = await axios.get(`/api/products/${productId}`);
         setName(data.name);
         setPrice(data.price);
+        setIsPreorder(!!data.isPreorder);
+        setPreorderHandlingPercent(data.preorderHandlingPercent || 0);
+        setPreorderLimit(data.preorderLimit || 1);
+        setPreorderReserved(data.preorderReserved || 0);
         setImages(data.images || []);
         setCategory(data.category);
         setCountInStockS(data.countInStock?.S || 0);
@@ -145,6 +153,7 @@ const ProductEditScreen = () => {
         description,
         collectionRef: collectionId || null,
         sizeChart,
+        isPreorder, preorderHandlingPercent, preorderLimit,
       };
 
       if (isCreateMode) {
@@ -194,7 +203,13 @@ const ProductEditScreen = () => {
               <input type="text" className="input-field" value={category} onChange={(e) => setCategory(e.target.value)} required />
             </div>
 
-            <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
+            <div style={{ gridColumn: 'span 2' }}>
+              <label><input type="checkbox" checked={isPreorder} disabled={!isCreateMode} onChange={e => setIsPreorder(e.target.checked)} /> Preorder only</label>
+              {!isCreateMode && <p>Product type cannot be changed after creation.</p>}
+            </div>
+            {isPreorder && <><div><label>Handling fee per item (%)</label><input className="input-field" type="number" min="0" max="100" step="0.01" required value={preorderHandlingPercent} onChange={e => setPreorderHandlingPercent(Number(e.target.value))} /></div><div><label>Maximum preorder items</label><input className="input-field" type="number" min={Math.max(1, preorderReserved)} step="1" required value={preorderLimit} onChange={e => setPreorderLimit(Number(e.target.value))} /><small>{preorderReserved} reserved or ordered</small></div></>}
+
+            <div style={{ gridColumn: 'span 2', display: isPreorder ? 'none' : 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Stock (S)</label>
                 <input type="number" className="input-field" value={countInStockS} onChange={(e) => setCountInStockS(Number(e.target.value))} required />

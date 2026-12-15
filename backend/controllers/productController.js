@@ -56,6 +56,8 @@ const deleteProduct = async (req, res) => {
     const product = await Product.findById(req.params.id);
 
     if (product) {
+       const deleted = await Product.findOneAndDelete({ _id: product._id, $or: [{ isPreorder: { $ne: true } }, { preorderReserved: 0 }] });
+       if (!deleted) return res.status(409).json({ message: 'A preorder with reservations cannot be deleted.' });
        // Delete all images from Cloudinary
        if (product.images && product.images.length > 0) {
          for (const img of product.images) {
@@ -66,7 +68,6 @@ const deleteProduct = async (req, res) => {
        if (product.sizeChart && product.sizeChart.public_id) {
          await cloudinary.uploader.destroy(product.sizeChart.public_id);
        }
-       await Product.deleteOne({ _id: product._id });
        res.json({ message: 'Product removed' });
     } else {
       res.status(404).json({ message: 'Product not found' });
@@ -90,7 +91,10 @@ const createProduct = async (req, res) => {
       description,
       collectionRef,
       sizeChart,
+      isPreorder, preorderHandlingPercent, preorderLimit,
     } = req.body;
+
+    if (isPreorder && (!Number.isInteger(Number(preorderLimit)) || Number(preorderLimit) < 1 || !Number.isFinite(Number(preorderHandlingPercent)) || Number(preorderHandlingPercent) < 0 || Number(preorderHandlingPercent) > 100)) return res.status(400).json({ message: 'Enter a valid preorder limit and handling percentage.' });
 
     const product = new Product({
       name: name || 'New Product',
@@ -102,6 +106,9 @@ const createProduct = async (req, res) => {
       description: description || '',
       collectionRef: collectionRef || null,
       sizeChart: sizeChart || { url: '', public_id: '' },
+      isPreorder: !!isPreorder,
+      preorderHandlingPercent: isPreorder ? Number(preorderHandlingPercent) : 0,
+      preorderLimit: isPreorder ? Number(preorderLimit) : 0,
     });
 
     const createdProduct = await product.save();
@@ -125,11 +132,19 @@ const updateProduct = async (req, res) => {
       countInStock,
       collectionRef,
       sizeChart,
+      isPreorder, preorderHandlingPercent, preorderLimit,
     } = req.body;
 
     const product = await Product.findById(req.params.id);
 
     if (product) {
+      if (isPreorder !== undefined && !!isPreorder !== product.isPreorder) return res.status(400).json({ message: 'Product type cannot be changed after creation.' });
+      if (product.isPreorder && preorderLimit !== undefined) {
+        const limit = Number(preorderLimit), percent = Number(preorderHandlingPercent);
+        if (!Number.isInteger(limit) || limit < 1 || !Number.isFinite(percent) || percent < 0 || percent > 100) return res.status(400).json({ message: 'Enter a valid preorder limit and handling percentage.' });
+        const updated = await Product.updateOne({ _id: product._id, preorderReserved: { $lte: limit } }, { $set: { preorderLimit: limit, preorderHandlingPercent: percent } });
+        if (!updated.matchedCount) return res.status(409).json({ message: 'Limit cannot be lower than reserved preorder quantity.' });
+      }
       // Handle Image Gallery Cleanup (Delete removed images from Cloudinary)
       if (images && product.images) {
         const removedImages = product.images.filter(

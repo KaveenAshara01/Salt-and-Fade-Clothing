@@ -6,6 +6,7 @@ const { sendOrderEmail } = require('./orderController.js');
 const jwt = require('jsonwebtoken');
 const Settings = require('../models/Settings.js');
 const Coupon = require('../models/Coupon.js');
+const { calculatePreorder } = require('../utils/preorderPricing.js');
 
 const MERCHANT_KEY = process.env.PAYABLE_MERCHANT_ID;
 const MERCHANT_TOKEN = process.env.PAYABLE_MERCHANT_TOKEN;
@@ -32,6 +33,45 @@ const computeCheckValue = (invoiceId, amount, currencyCode = 'LKR') => {
 
 // ── Helper: format amount to exactly 2 decimal places (PAYable requirement) ──
 const formatAmount = (num) => Number(num).toFixed(2);
+
+// Preorders retain their reservation while payment is pending, including after a
+// failed callback, until an operator reconciles it with the payment provider.
+const initiatePreorder = async (req, res) => {
+  const mongoose = require('mongoose');
+  const { productId, quantities, shippingAddress, requestId } = req.body;
+  const sizes = ['S', 'M', 'L', 'XL'];
+  if (!mongoose.isValidObjectId(productId) || typeof requestId !== 'string' || !/^[a-f0-9-]{36}$/i.test(requestId) || !quantities || sizes.some(size => !Number.isSafeInteger(quantities[size]) || quantities[size] < 0) || !shippingAddress || ['firstName', 'lastName', 'email', 'phoneNumber', 'address', 'city'].some(key => typeof shippingAddress[key] !== 'string' || !shippingAddress[key].trim())) return res.status(400).json({ message: 'Invalid preorder details.' });
+  const qty = sizes.reduce((sum, size) => sum + quantities[size], 0);
+  if (!Number.isSafeInteger(qty) || qty < 1) return res.status(400).json({ message: 'Select at least one item.' });
+  if (!MERCHANT_KEY || !MERCHANT_TOKEN) return res.status(500).json({ message: 'Payment gateway is not configured.' });
+  const session = await mongoose.startSession();
+  try {
+    let order;
+    const user = await getAuthUser(req);
+    await session.withTransaction(async () => {
+      const existing = await Order.findOne({ preorderRequestId: requestId }).session(session);
+      if (existing) { order = existing; return; }
+      const product = await Product.findOne({ _id: productId, isPreorder: true }).session(session);
+      if (!product || !Number.isFinite(product.price) || product.price < 0) { const e = new Error('Preorder item unavailable.'); e.status = 400; throw e; }
+      const reserved = await Product.updateOne({ _id: productId, isPreorder: true, $expr: { $lte: [{ $add: ['$preorderReserved', qty] }, '$preorderLimit'] } }, { $inc: { preorderReserved: qty } }, { session });
+      if (!reserved.modifiedCount) { const e = new Error('Not enough preorder places remain. Please refresh and try again.'); e.status = 409; throw e; }
+      let pricing;
+      try { pricing = calculatePreorder(product.price, product.preorderHandlingPercent, qty); } catch { const e = new Error('Invalid preorder amount.'); e.status = 400; throw e; }
+      const { unitPrice, itemsPrice, handlingFee, shippingPrice, totalPrice } = pricing;
+      const invoiceId = `P${crypto.randomBytes(9).toString('hex')}`;
+      const docs = await Order.create([{ preorderRequestId: requestId, isPreorder: true, user: user?._id, orderNumber: invoiceId, orderItems: sizes.filter(size => quantities[size]).map(size => ({ product: product._id, name: product.name, size, qty: quantities[size], price: unitPrice, image: product.images?.[0]?.url || '/images/salt-fade-bright.svg' })), shippingAddress, paymentMethod: 'Card Payment', itemsPrice, handlingFee, handlingPercent: product.preorderHandlingPercent, shippingPrice, taxPrice: 0, totalPrice, isPaid: false, status: 'Pending Payment', paymentResult: { id: invoiceId } }], { session });
+      order = docs[0];
+    });
+    if (!order || order.isPaid || order.status !== 'Pending Payment' || String(order.orderItems[0].product) !== productId) return res.status(409).json({ message: 'This preorder request has already been processed.' });
+    const invoiceId = order.paymentResult.id, amount = formatAmount(order.totalPrice);
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const address = order.shippingAddress;
+    res.status(201).json({ orderId: order._id, orderNumber: order.orderNumber, pricing: { itemsPrice: order.itemsPrice, handlingFee: order.handlingFee, shippingPrice: order.shippingPrice, totalPrice: order.totalPrice }, paymentParams: { logoUrl: 'https://ipgpublic-mer-logo.s3.ap-southeast-1.amazonaws.com/live/Salt_and_Fade_Clothing_916385a5-c084-472b-b8f1-56fe744ae379.png', returnUrl: `${frontendUrl}/payment/return`, notifyUrl: `${process.env.BACKEND_URL || frontendUrl}/api/payment/notify`, refererUrl: frontendUrl, checkValue: computeCheckValue(invoiceId, amount), orderDescription: `Salt and Fade Preorder ${order.orderNumber}`, invoiceId, merchantKey: MERCHANT_KEY, customerFirstName: address.firstName, customerLastName: address.lastName, customerMobilePhone: address.phoneNumber, customerEmail: address.email, billingAddressStreet: address.address, billingAddressCity: address.city, billingAddressCountry: 'LKA', billingAddressPostcodeZip: address.postalCode || '0000', amount, currencyCode: 'LKR', paymentType: '1' } });
+  } catch (error) {
+    console.error('Preorder initiation failed:', error.message);
+    res.status(error.status || 500).json({ message: error.status ? error.message : 'Unable to reserve this preorder. Please try again.' });
+  } finally { await session.endSession(); }
+};
 
 // ── Helper: optional JWT auth (same pattern as orderController) ───────────────
 const getAuthUser = async (req) => {
@@ -80,6 +120,7 @@ const initiatePayment = async (req, res) => {
       if (!product) {
         return res.status(404).json({ message: `Product "${item.name}" not found.` });
       }
+      if (product.isPreorder) return res.status(400).json({ message: 'Preorder items must be ordered separately.' });
       const availableStock = product.countInStock ? product.countInStock[item.size] : 0;
       if (typeof availableStock !== 'number' || availableStock < item.qty) {
         if (availableStock <= 0) {
@@ -282,6 +323,15 @@ const handleNotify = async (req, res) => {
        return res.status(200).json({ Status: 200 });
     }
 
+    if (order.isPreorder) {
+      if (merchantKey !== MERCHANT_KEY || payableCurrency !== 'LKR' || formatAmount(payableAmount) !== formatAmount(order.totalPrice)) return res.status(400).json({ error: 'Payment details do not match order' });
+      if (String(statusCode) === '1') {
+        const updated = await Order.findOneAndUpdate({ _id: order._id, isPaid: false, status: 'Pending Payment' }, { $set: { isPaid: true, paidAt: new Date(), status: 'Processing', 'paymentResult.status': 'APPROVED', 'paymentResult.update_time': new Date().toISOString() } }, { new: true });
+        if (updated) { sendOrderEmail(updated, 'buyer'); sendOrderEmail(updated, 'admin'); }
+      }
+      return res.status(200).json({ Status: 200 });
+    }
+
     if (order.isPaid) {
       return res.status(200).json({ Status: 200 });
     }
@@ -347,4 +397,4 @@ const getOrderById = async (req, res) => {
   }
 };
 
-module.exports = { initiatePayment, confirmPayment, getOrderById, handleNotify };
+module.exports = { initiatePayment, initiatePreorder, confirmPayment, getOrderById, handleNotify };

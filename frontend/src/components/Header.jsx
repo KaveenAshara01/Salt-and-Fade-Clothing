@@ -34,7 +34,7 @@ const Header = () => {
   };
   const navigate = useNavigate();
   const location = useLocation();
-  useEffect(() => { axios.get('/api/collections').then(({ data }) => setCollections(data)).catch(() => {}); }, []);
+  useEffect(() => { axios.get('/api/collections').then(({ data }) => setCollections(Array.isArray(data) ? data : [])).catch(() => {}); }, []);
   useEffect(() => { setOpen(false); setSearchOpen(false); header.current?.querySelectorAll('details[open]').forEach(node => node.open = false); }, [location.pathname, location.search]);
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') { setOpen(false); header.current?.querySelectorAll('details[open]').forEach(node => node.open = false); menuToggle.current?.focus(); } };
@@ -61,6 +61,7 @@ const Header = () => {
         <nav className="sun-desktop-nav sun-nav-left" aria-label="Shop navigation">
           <Link to="/">Home</Link>
           <Link to="/products?sort=latest">New arrivals</Link>
+          <Link to="/products?type=preorder">Preorders</Link>
           <details className="collection-menu" onPointerEnter={openCollectionsOnHover} onPointerLeave={closeCollectionsOnLeave} key={location.pathname + location.search}><summary>Collections <ChevronDown size={13} /></summary><div className="collection-menu-panel store-mega-menu"><div><span className="store-kicker">EXPLORE THE SHOP</span><Link to="/products?sort=latest">New arrivals</Link><Link to="/products">All graphic tees</Link><Link to="/products?stock=available">Available now</Link></div><div><span className="store-kicker">OUR COLLECTIONS</span>{collections.map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}>{collection.name}</Link>)}</div><Link className="store-mega-story" to="/about"><img src="/images/campaigns/tennis-mobile.jpg" alt="Salt & Fade tees, courtside" /><span>Made for days outside <ArrowUpRight size={15} /></span></Link></div></details>
         </nav>
         <Link className="sun-brand-link" to="/" aria-label="Salt & Fade home"><Brand /></Link>
@@ -74,6 +75,7 @@ const Header = () => {
       </div>
       {open && <nav id="sun-mobile-menu" className="sun-mobile-nav" aria-label="Mobile navigation" onClick={event => { if (event.target.closest('a')) setOpen(false); }}>
         <Link to="/products?sort=latest">New arrivals <ArrowUpRight size={18} /></Link>
+        <Link to="/products?type=preorder">Preorders <ArrowUpRight size={18} /></Link>
         <Link to="/products">All T-shirts <ArrowUpRight size={18} /></Link>
         <details className="sun-mobile-group"><summary>Collections <ChevronDown size={18} /></summary><div>{collections.map(c => <Link to={`/products?collection=${c._id}&sort=latest`} key={c._id}>{c.name}<ArrowUpRight size={15} /></Link>)}{!collections.length && <Link to="/products">Browse all tees</Link>}</div></details>
         <Link to="/about">Our story <ArrowUpRight size={18} /></Link>

@@ -46,7 +46,7 @@ const PaymentReturnScreen = () => {
           
           if (data.success === true) {
             sessionStorage.removeItem('pendingOrderId');
-            clearCart();
+            if (!data.order.isPreorder) clearCart();
             setOrder(data.order);
             
             // Track Purchase event
@@ -216,6 +216,7 @@ const PaymentReturnScreen = () => {
                 <span>- Rs. {(order.discountPrice - (order.coupon?.discountAmount || 0)).toLocaleString()}</span>
               </div>
             )}
+            {order.isPreorder && <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.75rem' }}><span>Preorder handling</span><span>Rs. {order.handlingFee.toLocaleString()}</span></div>}
             <div
               style={{
                 display: 'flex',

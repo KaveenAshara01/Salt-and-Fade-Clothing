@@ -21,21 +21,22 @@ export default function ShopScreen() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const query = params.get('q') || '';
   const collection = params.get('collection') || '';
+  const preorderOnly = params.get('type') === 'preorder';
   const sort = params.get('sort') || 'latest';
   const size = params.get('size') || '';
   const inStock = params.get('stock') === 'available';
   useEffect(() => {
     const controller = new AbortController();
     setStatus('loading');
-    axios.get('/api/products', { signal: controller.signal }).then(({ data }) => { setProducts(data); setStatus('ready'); }).catch(() => { if (!controller.signal.aborted) setStatus('error'); });
-    axios.get('/api/collections', { signal: controller.signal }).then(({ data }) => setCollections(data)).catch(() => {});
+    axios.get('/api/products', { signal: controller.signal }).then(({ data }) => { if (!Array.isArray(data)) throw new Error('Unexpected products response'); setProducts(data); setStatus('ready'); }).catch(() => { if (!controller.signal.aborted) setStatus('error'); });
+    axios.get('/api/collections', { signal: controller.signal }).then(({ data }) => setCollections(Array.isArray(data) ? data : [])).catch(() => {});
     return () => controller.abort();
   }, [retry]);
   const change = (key, value) => setParams(previous => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); return next; });
   const visible = useMemo(() => products.filter(product => {
     const collectionId = product.collectionRef?._id || product.collectionRef;
-    return (!collection || collectionId === collection) && (!inStock || totalStock(product) > 0) && (!size || sizeStock(product, size) > 0) && `${product.name} ${product.collectionRef?.name || ''}`.toLowerCase().includes(query.trim().toLowerCase());
-  }).sort((a, b) => sort === 'priceAsc' ? a.price - b.price : sort === 'priceDesc' ? b.price - a.price : (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)), [products, collection, inStock, size, query, sort]);
+    return (!preorderOnly || product.isPreorder) && (!collection || collectionId === collection) && (!inStock || (product.isPreorder ? product.preorderReserved < product.preorderLimit : totalStock(product) > 0)) && (!size || (product.isPreorder ? product.preorderReserved < product.preorderLimit : sizeStock(product, size) > 0)) && `${product.name} ${product.collectionRef?.name || ''}`.toLowerCase().includes(query.trim().toLowerCase());
+  }).sort((a, b) => sort === 'priceAsc' ? a.price - b.price : sort === 'priceDesc' ? b.price - a.price : (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)), [products, collection, inStock, size, query, sort, preorderOnly]);
   const ShopHeading = query ? 'h1' : 'h2';
   const activeCollection = collections.find(item => item._id === collection);
   const filters = <div className="catalog-filter-content"><fieldset><legend>Collection</legend><label><input type="radio" name={filtersOpen ? 'mobile-collection' : 'collection'} checked={!collection} onChange={() => change('collection', '')} /> All tees</label>{collections.map(item => <label key={item._id}><input type="radio" name={filtersOpen ? 'mobile-collection' : 'collection'} checked={collection === item._id} onChange={() => change('collection', item._id)} /> {item.name}</label>)}</fieldset><fieldset><legend>Size</legend><div className="catalog-size-options">{PRODUCT_SIZES.map(item => <button type="button" key={item} aria-pressed={size === item} onClick={() => change('size', size === item ? '' : item)}>{item}</button>)}</div></fieldset><fieldset><legend>Availability</legend><label><input type="checkbox" checked={inStock} onChange={e => change('stock', e.target.checked ? 'available' : '')} /> In stock only</label></fieldset><button className="store-underlined-link" type="button" onClick={() => setParams(query ? { q: query } : {})}>Clear filters</button></div>;

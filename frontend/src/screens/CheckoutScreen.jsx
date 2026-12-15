@@ -10,7 +10,7 @@ import ReactPixel from 'react-facebook-pixel';
 
 // ── Direct PAYable API caller (bypasses the npm package so we control refererUrl)
 // The npm package auto-sets refererUrl from window.location.href which is http on localhost
-const launchPayablePayment = async (paymentParams, isTestMode = true) => {
+export const launchPayablePayment = async (paymentParams, isTestMode = true) => {
   const env = isTestMode ? 'sandbox' : 'pro';
   const baseUrl = isTestMode
     ? 'https://sandboxipgpayment.payable.lk'  // correct: no dot between sandboxipg and payment

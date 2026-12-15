@@ -85,6 +85,9 @@ const sendOrderEmail = async (order, type = 'buyer') => {
               </div>
            </div>
            <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
+              ${order.isPreorder ? `<div style="text-align: right; font-size: 14px; color: #777; width: 100%;">Preorder handling fee: Rs. ${order.handlingFee.toLocaleString()}</div>` : ''}
+           </div>
+           <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
               <div style="text-align: right; font-size: 14px; color: #777; width: 100%;">
                  Delivery Charge: Rs. ${order.shippingPrice.toLocaleString()}
               </div>
@@ -129,7 +132,7 @@ const sendOrderEmail = async (order, type = 'buyer') => {
         
         ${isBuyer
         ? `<div style="margin-top: 40px; text-align: center; font-size: 0.9rem; color: #444; border-top: 1px solid #eee; padding-top: 30px;">
-               <p style="margin-bottom: 10px; font-weight: 600;">🚚 You’ll receive your delivery within 2–4 working days.</p>
+               ${order.isPreorder ? '<p style="margin-bottom: 10px; font-weight: 600;">This is a preorder. Delivery timing will be confirmed separately.</p>' : '<p style="margin-bottom: 10px; font-weight: 600;">🚚 You’ll receive your delivery within 2–4 working days.</p>'}
                <p style="color: #777;">We’ll share tracking details via email once it’s on the way.</p>
                <p style="margin-top: 25px; font-size: 0.8rem; color: #aaa;">&copy; 2026 Salt & Fade Clothing. All rights reserved.</p>
              </div>`
@@ -244,6 +247,7 @@ const addOrderItems = async (req, res) => {
       if (!product) {
         return res.status(404).json({ message: `Product "${item.name}" not found.` });
       }
+      if (product.isPreorder) return res.status(400).json({ message: 'Preorder items must be ordered separately.' });
       
       const availableStock = product.countInStock ? product.countInStock[item.size] : 0;
       
@@ -368,6 +372,7 @@ const updateOrderStatus = async (req, res) => {
     const order = await Order.findById(req.params.id);
 
     if (order) {
+      if (order.isPreorder && !order.isPaid) return res.status(409).json({ message: 'Pending preorder payments must be reconciled before changing their status.' });
       const oldTracking = order.trackingId;
       const oldStatus = order.status;
       
@@ -414,6 +419,7 @@ const validateCart = async (req, res) => {
       if (!product) {
         return res.status(404).json({ message: `Product "${item.name}" not found.` });
       }
+      if (product.isPreorder) return res.status(400).json({ message: 'Preorder items must be ordered separately.' });
       
       const availableStock = product.countInStock ? product.countInStock[item.size] : 0;
       

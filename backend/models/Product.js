@@ -34,6 +34,10 @@ const productSchema = mongoose.Schema(
       required: true,
       default: 0,
     },
+    isPreorder: { type: Boolean, default: false },
+    preorderHandlingPercent: { type: Number, default: 0, min: 0, max: 100 },
+    preorderLimit: { type: Number, default: 0, min: 0 },
+    preorderReserved: { type: Number, default: 0, min: 0 },
     countInStock: {
       S: { type: Number, required: true, default: 0 },
       M: { type: Number, required: true, default: 0 },

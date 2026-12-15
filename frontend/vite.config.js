@@ -11,7 +11,7 @@ export default defineConfig({
       '.ngrok-free.app'  // wildcard: allows any ngrok tunnel URL
     ],
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api': 'http://localhost:5001',
     },
   },
 })

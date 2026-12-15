@@ -122,7 +122,7 @@ const AdminOrderListScreen = () => {
             <tbody>
               {filteredOrders.map((order) => (
                 <tr key={order._id} style={{ borderBottom: '1px solid #f5f5f5', fontSize: '0.95rem' }}>
-                  <td data-label="Order ID" style={{ padding: '1.5rem', fontWeight: 700, color: 'var(--color-primary)' }}>#{order.orderNumber}</td>
+                  <td data-label="Order ID" style={{ padding: '1.5rem', fontWeight: 700, color: 'var(--color-primary)' }}>#{order.orderNumber}{order.isPreorder && <div>Preorder</div>}</td>
                   <td data-label="Customer" style={{ padding: '1.5rem' }}>
                     <p style={{ fontWeight: 600 }}>{order.shippingAddress.firstName} {order.shippingAddress.lastName}</p>
                     <p style={{ fontSize: '0.8rem', color: 'var(--color-text-light)' }}>{order.shippingAddress.email}</p>
@@ -132,7 +132,7 @@ const AdminOrderListScreen = () => {
                     </p>
                   </td>
                   <td data-label="Date" style={{ padding: '1.5rem' }}>{new Date(order.createdAt).toLocaleDateString()}</td>
-                  <td data-label="Total" style={{ padding: '1.5rem', fontWeight: 600 }}>Rs. {order.totalPrice.toLocaleString()}</td>
+                  <td data-label="Total" style={{ padding: '1.5rem', fontWeight: 600 }}>Rs. {order.totalPrice.toLocaleString()}{order.isPreorder && <div>Handling: Rs. {order.handlingFee.toLocaleString()}</div>}</td>
                   <td data-label="Payment" style={{ padding: '1.5rem' }}>
                     <span style={{ 
                       padding: '4px 10px', 

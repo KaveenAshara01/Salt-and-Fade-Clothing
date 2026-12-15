@@ -22,6 +22,7 @@ const CollectionListScreen = () => {
         },
       };
       const { data } = await axios.get('/api/collections', config);
+      if (!Array.isArray(data)) throw new Error('Unexpected response while loading collections.');
       setCollections(data);
       setLoading(false);
     } catch (err) {

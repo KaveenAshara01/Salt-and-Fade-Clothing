@@ -11,6 +11,10 @@ const orderSchema = mongoose.Schema(
       type: String,
       unique: true,
     },
+    isPreorder: { type: Boolean, default: false },
+    preorderRequestId: { type: String, unique: true, sparse: true },
+    handlingFee: { type: Number, default: 0 },
+    handlingPercent: { type: Number, default: 0 },
     orderItems: [
       {
         name: { type: String, required: true },

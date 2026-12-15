@@ -26,12 +26,12 @@ const HomeScreen = () => {
     let active = true;
     setStatus('loading');
     axios.get(`/api/products?sort=latest${collectionId ? `&collection=${encodeURIComponent(collectionId)}` : ''}`)
-      .then(({ data }) => { if (active) { setProducts(data); setStatus('ready'); } })
+      .then(({ data }) => { if (active) { if (!Array.isArray(data)) throw new Error('Unexpected products response'); setProducts(data); setStatus('ready'); } })
       .catch(() => { if (active) setStatus('error'); });
-    axios.get('/api/collections').then(({ data }) => { if (active) setCollections(data); }).catch(() => {});
+    axios.get('/api/collections').then(({ data }) => { if (active) setCollections(Array.isArray(data) ? data : []); }).catch(() => {});
     return () => { active = false; };
   }, [collectionId]);
-  const latestProducts = [...products].sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 12);
+  const latestProducts = products.filter(product => !product.isPreorder).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 12);
   const collectionLink = pattern => {
     const collection = collections.find(item => pattern.test(item.name));
     return collection ? `/products?collection=${collection._id}&sort=latest` : '/products?sort=latest';
@@ -42,6 +42,7 @@ const HomeScreen = () => {
     <CampaignSlideshow />
     <FeaturedPieces products={latestProducts} status={status} />
     <ProductCarousel title="Just landed this season" products={latestProducts} status={status} />
+    {products.some(product => product.isPreorder) && <ProductCarousel title="Preorder the next drop" eyebrow="COMING SOON / PREORDER" products={products.filter(product => product.isPreorder)} status={status} to="/products?type=preorder" />}
     <section className="street-image-campaign" aria-label="Go your own way"><EditorialPicture campaign="skate" /><div className="street-image-campaign-copy"><span className="store-kicker">SALT & FADE / NO SET ROUTE</span><h2>Go your<br /><em>own way.</em></h2><Link className="sun-button" to="/products">Find your graphic <ArrowUpRight size={17} /></Link></div></section>
     {collections.length > 0 && <section className="street-collections" aria-labelledby="street-collections-title"><div><p>ORIGINAL GRAPHICS. A LITTLE ISLAND SOUL.</p><h2 id="street-collections-title">Our collections</h2></div><nav className="street-collection-grid" aria-label="Shop collections">{collections.slice(0, 4).map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}><img src={collection.image || '/images/campaigns/tennis-mobile.jpg'} alt={collection.name} loading="lazy" /><span><small>ORIGINAL ISLAND GRAPHICS</small><strong>{collection.name}</strong></span></Link>)}</nav><Link className="store-underlined-link" to="/products">Explore all tees <ArrowUpRight size={16} /></Link></section>}
     <IslandMarquee />
