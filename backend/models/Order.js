@@ -12,6 +12,8 @@ const orderSchema = mongoose.Schema(
       unique: true,
     },
     isPreorder: { type: Boolean, default: false },
+    isCartOrder: { type: Boolean, default: false },
+    cartFingerprint: { type: String },
     preorderRequestId: { type: String, unique: true, sparse: true },
     handlingFee: { type: Number, default: 0 },
     handlingPercent: { type: Number, default: 0 },

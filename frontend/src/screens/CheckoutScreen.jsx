@@ -56,7 +56,8 @@ export const launchPayablePayment = async (paymentParams, isTestMode = true) => 
 };
 
 const CheckoutScreen = () => {
-  const { cartItems, itemsPrice, shippingPrice, totalPrice, clearCart } = useCart();
+  const { cartItems, itemsPrice, handlingFee, shippingPrice, totalPrice, clearCart } = useCart();
+  const hasPreorder = cartItems.some(item => item.isPreorder);
   const { userInfo, login } = useUser();
   const navigate = useNavigate();
 
@@ -207,6 +208,14 @@ const CheckoutScreen = () => {
       country: 'Sri Lanka',
     };
 
+    if (hasPreorder) {
+      const result = await submitPreorderCart('Card Payment', shippingAddress, config);
+      sessionStorage.setItem('pendingOrderId', result.orderId);
+      const payment = await launchPayablePayment(result.paymentParams, import.meta.env.VITE_PAYABLE_ENV === 'sandbox');
+      if (!payment.success) throw new Error(payment.error || 'Payment gateway error. Please try again.');
+      return;
+    }
+
     // Step 1: Call backend to create pending order + get signed payment params
     const { data } = await axios.post(
       '/api/payment/initiate',
@@ -264,11 +273,36 @@ const CheckoutScreen = () => {
       promoCode: appliedCoupon ? appliedCoupon.code : undefined,
     };
 
+    if (hasPreorder) {
+      const result = await submitPreorderCart('Cash on Delivery', orderData.shippingAddress, config);
+      sessionStorage.setItem('pendingOrderId', result.orderId);
+      sessionStorage.removeItem('preorderCartRequest');
+      clearCart();
+      navigate('/payment/return');
+      return;
+    }
     const { data } = await axios.post('/api/orders', orderData, config);
     
     // Clear cart and navigate
     clearCart();
     navigate(`/payment/return?orderId=${data._id}&status=success&method=cod`);
+  };
+
+  const submitPreorderCart = async (paymentMethod, shippingAddress, config) => {
+    const payload = { cartItems: cartItems.map(({ product, size, qty }) => ({ product, size, qty })), shippingAddress, paymentMethod, promoCode: appliedCoupon?.code, expectedTotal: finalTotal };
+    const signature = JSON.stringify(payload);
+    const previous = JSON.parse(sessionStorage.getItem('preorderCartRequest') || 'null');
+    if (previous && previous.signature !== signature) throw new Error('A previous checkout may still be processing. Restore its details or contact support before creating another order.');
+    const requestId = previous?.requestId || crypto.randomUUID();
+    try {
+      if (!previous) await axios.post('/api/orders/quote', { cartItems });
+      sessionStorage.setItem('preorderCartRequest', JSON.stringify({ signature, requestId }));
+      const { data } = await axios.post('/api/payment/cart-order', { ...payload, requestId }, config);
+      return data;
+    } catch (err) {
+      if ([400, 409].includes(err.response?.status)) sessionStorage.removeItem('preorderCartRequest');
+      throw err;
+    }
   };
 
   // ── Unified submit handler ────────────────────────────────────────────────
@@ -571,6 +605,9 @@ const CheckoutScreen = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)' }}>
                 <span>Subtotal</span>
                 <span>Rs. {itemsPrice.toLocaleString()}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)' }}>
+                <span>Preorder handling</span><span>Rs. {handlingFee.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)' }}>
                 <span>Delivery {shippingPrice === 0 && <span style={{ color: 'var(--color-primary)', fontWeight: 700, marginLeft: '0.5rem' }}>(Free)</span>}</span>

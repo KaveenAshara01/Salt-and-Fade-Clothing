@@ -41,6 +41,13 @@
 .pdp-sizes input:disabled + span { color: #929b9f; cursor: not-allowed; border-color: #e3e7e9; background: linear-gradient(to top right, transparent calc(50% - .5px), #d8dfe2 50%, transparent calc(50% + .5px)), #f9faf9; }
 .pdp-stock { min-height: 20px; font-size: 11px; color: #667982; margin-top: 15px; margin-bottom: 23px; }
 .pdp-stock-empty { color: #8b4c21; }
+.pdp-preorder-availability { margin: 18px 0 23px; padding: 18px 20px; border: 1px solid #d9e2d7; border-left: 3px solid #617b62; background: #f5f8f3; color: #233b2a; }
+.pdp-preorder-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 1.15px; }
+.pdp-preorder-eyebrow > span { width: 7px; height: 7px; border-radius: 50%; background: #5e8063; }
+.pdp-preorder-message { margin: 8px 0 5px; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.pdp-preorder-message strong { font-size: 28px; letter-spacing: -1px; }
+.pdp-preorder-note { color: #5d7163; font-size: 11px; line-height: 1.4; }
+.pdp-preorder-availability.is-sold-out { border-color: #e4ddd5; background: #faf8f5; color: #6f5849; }
 .pdp-purchase-row { display: grid; grid-template-columns: 112px 1fr; gap: 12px; }
 .pdp-quantity { display: grid; grid-template-columns: 35px 1fr 35px; align-items: center; min-height: 56px; border: 1px solid #ccd7dd; }
 .pdp-quantity button { display: grid; place-items: center; height: 100%; }

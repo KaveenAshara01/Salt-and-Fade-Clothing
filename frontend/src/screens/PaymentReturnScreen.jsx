@@ -46,7 +46,8 @@ const PaymentReturnScreen = () => {
           
           if (data.success === true) {
             sessionStorage.removeItem('pendingOrderId');
-            if (!data.order.isPreorder) clearCart();
+            if (data.order.isCartOrder) sessionStorage.removeItem('preorderCartRequest');
+            if (!data.order.isPreorder || data.order.isCartOrder) clearCart();
             setOrder(data.order);
             
             // Track Purchase event
@@ -228,7 +229,7 @@ const PaymentReturnScreen = () => {
                 fontSize: '1rem',
               }}
             >
-              <span>Total Paid</span>
+              <span>{order.paymentMethod === 'Cash on Delivery' ? 'Total due on delivery' : 'Total Paid'}</span>
               <span>Rs. {order.totalPrice.toLocaleString()} LKR</span>
             </div>
           </div>

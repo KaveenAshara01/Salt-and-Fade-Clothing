@@ -6,6 +6,7 @@ const path = require('path');
 const jwt = require('jsonwebtoken');
 const Settings = require('../models/Settings.js');
 const Coupon = require('../models/Coupon.js');
+const { calculateCartPricing } = require('../utils/cartPricing.js');
 
 // Helper for sending emails
 const sendOrderEmail = async (order, type = 'buyer') => {
@@ -403,6 +404,35 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// A quote is informational: availability must be reserved atomically at order placement.
+const quoteCart = async (req, res) => {
+  try {
+    const items = req.body.cartItems;
+    if (!Array.isArray(items) || !items.length || items.length > 100) return res.status(400).json({ message: 'Invalid cart.' });
+    const mongoose = require('mongoose');
+    if (items.some(item => !item || !mongoose.isValidObjectId(item.product))) return res.status(400).json({ message: 'Invalid cart item.' });
+    const products = await Product.find({ _id: { $in: items.map(item => item.product) } });
+    let pricing;
+    try { pricing = calculateCartPricing(items, products); } catch (err) { return res.status(400).json({ message: err.message }); }
+    const byId = new Map(products.map(product => [String(product._id), product]));
+    const stockBySize = new Map();
+    for (const item of items) {
+      const product = byId.get(String(item.product));
+      if (product.isPreorder) {
+        if (pricing.quantitiesByProduct[String(product._id)] > product.preorderLimit - product.preorderReserved) return res.status(409).json({ message: `Not enough preorder places remain for ${product.name}.` });
+      } else {
+        const key = `${product._id}:${item.size}`;
+        const quantity = (stockBySize.get(key) || 0) + item.qty;
+        stockBySize.set(key, quantity);
+        if (quantity > (product.countInStock?.[item.size] || 0)) return res.status(409).json({ message: `Not enough stock remains for ${product.name} in size ${item.size}.` });
+      }
+    }
+    return res.json(pricing);
+  } catch (err) {
+    return res.status(500).json({ message: 'Unable to quote cart.' });
+  }
+};
+
 // @desc    Validate cart against live stock
 // @route   POST /api/orders/validate-cart
 // @access  Public
@@ -448,5 +478,6 @@ module.exports = {
   getOrders,
   updateOrderStatus,
   validateCart,
+  quoteCart,
   sendOrderEmail,
 };

@@ -7,6 +7,7 @@ const jwt = require('jsonwebtoken');
 const Settings = require('../models/Settings.js');
 const Coupon = require('../models/Coupon.js');
 const { calculatePreorder } = require('../utils/preorderPricing.js');
+const { calculateCartPricing } = require('../utils/cartPricing.js');
 
 const MERCHANT_KEY = process.env.PAYABLE_MERCHANT_ID;
 const MERCHANT_TOKEN = process.env.PAYABLE_MERCHANT_TOKEN;
@@ -33,6 +34,64 @@ const computeCheckValue = (invoiceId, amount, currencyCode = 'LKR') => {
 
 // ── Helper: format amount to exactly 2 decimal places (PAYable requirement) ──
 const formatAmount = (num) => Number(num).toFixed(2);
+
+// Reserve every line and create the order in one transaction. Pending card
+// reservations remain held until the gateway outcome is reconciled.
+const initiateCartOrder = async (req, res) => {
+  const mongoose = require('mongoose');
+  const { cartItems, shippingAddress, requestId, paymentMethod, promoCode, expectedTotal } = req.body;
+  if (!Array.isArray(cartItems) || !cartItems.length || cartItems.length > 100 || cartItems.some(item => !item || !mongoose.isValidObjectId(item.product)) || !/^[a-f0-9-]{36}$/i.test(requestId || '') || !['Card Payment', 'Cash on Delivery'].includes(paymentMethod) || !shippingAddress || ['firstName', 'lastName', 'email', 'phoneNumber', 'address', 'city'].some(key => typeof shippingAddress[key] !== 'string' || !shippingAddress[key].trim())) return res.status(400).json({ message: 'Invalid checkout details.' });
+  if (paymentMethod === 'Card Payment' && (!MERCHANT_KEY || !MERCHANT_TOKEN)) return res.status(500).json({ message: 'Payment gateway is not configured.' });
+  const fingerprint = crypto.createHash('sha256').update(JSON.stringify({ cartItems: cartItems.map(({ product, size, qty }) => ({ product, size, qty })), shippingAddress, paymentMethod, promoCode: promoCode || '', expectedTotal })).digest('hex');
+  const session = await mongoose.startSession();
+  try {
+    let order, created = false;
+    const user = await getAuthUser(req);
+    await session.withTransaction(async () => {
+      const existing = await Order.findOne({ preorderRequestId: requestId }).session(session);
+      if (existing) { order = existing; return; }
+      const products = await Product.find({ _id: { $in: cartItems.map(item => item.product) } }).session(session);
+      let pricing;
+      try { pricing = calculateCartPricing(cartItems, products); } catch (err) { const e = new Error(err.message); e.status = 400; throw e; }
+      const byId = new Map(products.map(product => [String(product._id), product]));
+      const groups = new Map();
+      for (const item of cartItems) {
+        const product = byId.get(String(item.product));
+        const key = product.isPreorder ? String(product._id) : `${product._id}:${item.size}`;
+        const group = groups.get(key) || { product, size: item.size, qty: 0 };
+        group.qty += item.qty;
+        groups.set(key, group);
+      }
+      if (!products.some(product => product.isPreorder)) { const e = new Error('No preorder items in cart.'); e.status = 400; throw e; }
+      for (const { product, size, qty } of [...groups.values()].sort((a, b) => String(a.product._id).localeCompare(String(b.product._id)))) {
+        const filter = product.isPreorder ? { _id: product._id, isPreorder: true, $expr: { $lte: [{ $add: ['$preorderReserved', qty] }, '$preorderLimit'] } } : { _id: product._id, isPreorder: { $ne: true }, [`countInStock.${size}`]: { $gte: qty } };
+        const update = product.isPreorder ? { $inc: { preorderReserved: qty } } : { $inc: { [`countInStock.${size}`]: -qty } };
+        const result = await Product.updateOne(filter, update, { session });
+        if (!result.modifiedCount) { const e = new Error(`Availability changed for ${product.name}. Please update your cart.`); e.status = 409; throw e; }
+      }
+      const settings = await Settings.findOne().session(session);
+      let promoDiscount = 0, cardDiscount = 0, coupon;
+      if (settings?.promoCodeFeature?.isActive && typeof promoCode === 'string' && promoCode.trim()) {
+        const found = await Coupon.findOne({ code: promoCode.trim().toUpperCase(), isActive: true }).session(session);
+        if (found?.percentage > 0) { promoDiscount = Math.round(pricing.itemsPrice * found.percentage / 100); coupon = { code: found.code, percentage: found.percentage, discountAmount: promoDiscount }; }
+      }
+      const offer = settings?.cardPaymentDiscount, now = new Date();
+      if (paymentMethod === 'Card Payment' && offer?.isActive && offer.percentage > 0 && (!offer.activeFrom || now >= offer.activeFrom) && (!offer.activeUntil || now <= offer.activeUntil)) cardDiscount = Math.round(Math.max(0, pricing.itemsPrice - promoDiscount) * offer.percentage / 100);
+      const discountPrice = promoDiscount + cardDiscount;
+      const calculatedTotal = Math.max(0, Math.round((pricing.totalPrice - discountPrice) * 100) / 100);
+      if (!Number.isFinite(expectedTotal) || Math.round(expectedTotal * 100) !== Math.round(calculatedTotal * 100)) { const e = new Error('Prices or discounts changed. Please refresh your cart and review the total.'); e.status = 409; throw e; }
+      const invoiceId = `P${crypto.randomBytes(9).toString('hex')}`;
+      const docs = await Order.create([{ preorderRequestId: requestId, cartFingerprint: fingerprint, isPreorder: true, isCartOrder: true, user: user?._id, orderNumber: invoiceId, orderItems: cartItems.map(item => { const product = byId.get(String(item.product)); return { product: product._id, name: product.name, size: item.size, qty: item.qty, price: product.price, image: product.images?.[0]?.url || '/images/salt-fade-bright.svg' }; }), shippingAddress, paymentMethod, itemsPrice: pricing.itemsPrice, handlingFee: pricing.handlingFee, shippingPrice: pricing.shippingPrice, taxPrice: 0, discountPrice, coupon, totalPrice: calculatedTotal, isPaid: false, status: paymentMethod === 'Card Payment' ? 'Pending Payment' : 'Processing', paymentResult: { id: invoiceId } }], { session });
+      order = docs[0];
+      created = true;
+    });
+    if (!order || order.cartFingerprint !== fingerprint || order.isPaid || (paymentMethod === 'Card Payment' && order.status !== 'Pending Payment')) return res.status(409).json({ message: 'This checkout request has already been processed.' });
+    if (paymentMethod === 'Cash on Delivery') { if (created) { sendOrderEmail(order, 'buyer'); sendOrderEmail(order, 'admin'); } return res.status(201).json({ orderId: order._id, orderNumber: order.orderNumber, pricing: { totalPrice: order.totalPrice } }); }
+    const invoiceId = order.paymentResult.id, amount = formatAmount(order.totalPrice), frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173', address = order.shippingAddress;
+    return res.status(201).json({ orderId: order._id, orderNumber: order.orderNumber, pricing: { itemsPrice: order.itemsPrice, handlingFee: order.handlingFee, shippingPrice: order.shippingPrice, discountPrice: order.discountPrice, totalPrice: order.totalPrice }, paymentParams: { logoUrl: 'https://ipgpublic-mer-logo.s3.ap-southeast-1.amazonaws.com/live/Salt_and_Fade_Clothing_916385a5-c084-472b-b8f1-56fe744ae379.png', returnUrl: `${frontendUrl}/payment/return`, notifyUrl: `${process.env.BACKEND_URL || frontendUrl}/api/payment/notify`, refererUrl: frontendUrl, checkValue: computeCheckValue(invoiceId, amount), orderDescription: `Salt and Fade Order ${order.orderNumber}`, invoiceId, merchantKey: MERCHANT_KEY, customerFirstName: address.firstName, customerLastName: address.lastName, customerMobilePhone: address.phoneNumber, customerEmail: address.email, billingAddressStreet: address.address, billingAddressCity: address.city, billingAddressCountry: 'LKA', billingAddressPostcodeZip: address.postalCode || '0000', amount, currencyCode: 'LKR', paymentType: '1' } });
+  } catch (error) { console.error('Cart order failed:', error.message); return res.status(error.status || 500).json({ message: error.status ? error.message : 'Unable to place the order. Please retry.' }); }
+  finally { await session.endSession(); }
+};
 
 // Preorders retain their reservation while payment is pending, including after a
 // failed callback, until an operator reconciles it with the payment provider.
@@ -268,7 +327,7 @@ const confirmPayment = async (req, res) => {
       return res.status(404).json({ message: 'Order not found.' });
     }
 
-    if (order.isPaid) {
+    if (order.isPaid || (order.isCartOrder && order.paymentMethod === 'Cash on Delivery' && order.status === 'Processing')) {
       return res.status(200).json({ success: true, order });
     } else if (order.status === 'Payment Failed') {
       return res.status(200).json({ success: false, message: 'Payment failed.', order });
@@ -397,4 +456,4 @@ const getOrderById = async (req, res) => {
   }
 };
 
-module.exports = { initiatePayment, initiatePreorder, confirmPayment, getOrderById, handleNotify };
+module.exports = { initiatePayment, initiatePreorder, initiateCartOrder, confirmPayment, getOrderById, handleNotify };

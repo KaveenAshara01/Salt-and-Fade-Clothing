@@ -30,6 +30,10 @@ const userSchema = new mongoose.Schema(
         price: Number,
         size: String,
         qty: Number,
+        isPreorder: Boolean,
+        preorderHandlingPercent: Number,
+        preorderRemaining: Number,
+        countInStock: { S: Number, M: Number, L: Number, XL: Number },
       }
     ],
     resetPasswordToken: String,

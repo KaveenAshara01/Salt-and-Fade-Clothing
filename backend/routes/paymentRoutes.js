@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   initiatePayment,
   initiatePreorder,
+  initiateCartOrder,
   confirmPayment,
   getOrderById,
   handleNotify,
@@ -11,6 +12,7 @@ const {
 // POST /api/payment/initiate — create pending order + return PAYable params
 router.post('/initiate', initiatePayment);
 router.post('/preorder', initiatePreorder);
+router.post('/cart-order', initiateCartOrder);
 
 // POST /api/payment/confirm — called by frontend return page to mark order paid
 router.post('/confirm', confirmPayment);

@@ -24,6 +24,7 @@ export const CartProvider = ({ children }) => {
   const [isLoadedFromDB, setIsLoadedFromDB] = useState(false);
   const [shippingPrice, setShippingPrice] = useState(0);
   const [itemsPrice, setItemsPrice] = useState(0);
+  const [handlingFee, setHandlingFee] = useState(0);
   const [totalPrice, setTotalPrice] = useState(0);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -82,9 +83,11 @@ export const CartProvider = ({ children }) => {
       }
     }
     
+    const handling = validItems.reduce((sum, item) => sum + (item.isPreorder ? Math.round(Math.round(Number(item.price) * 100) * Number(item.preorderHandlingPercent || 0) / 100) * item.qty / 100 : 0), 0);
     setItemsPrice(subTotal);
+    setHandlingFee(handling);
     setShippingPrice(shipping);
-    setTotalPrice(subTotal + shipping);
+    setTotalPrice(subTotal + handling + shipping);
   }, [cartItems, userInfo, isLoadedFromDB]);
 
   // Load and merge cart from DB on login/change
@@ -147,6 +150,9 @@ export const CartProvider = ({ children }) => {
       size,
       qty,
       countInStock: product.countInStock // Useful for validation in modal
+      ,isPreorder: !!product.isPreorder,
+      preorderHandlingPercent: product.preorderHandlingPercent || 0,
+      preorderRemaining: Math.max(0, (product.preorderLimit || 0) - (product.preorderReserved || 0)),
     };
 
     const existItem = cartItems.find((x) => x.product === item.product && x.size === item.size);
@@ -199,6 +205,7 @@ export const CartProvider = ({ children }) => {
         updateQty,
         clearCart,
         itemsPrice,
+        handlingFee,
         shippingPrice,
         totalPrice,
         isCartOpen,

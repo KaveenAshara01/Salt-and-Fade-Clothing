@@ -3,15 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Trash, Minus, Plus, ShoppingBag, ArrowRight, LogIn, Info } from 'lucide-react';
 import { useState } from 'react';
 import axios from 'axios';
+import usePreorderAvailability from '../hooks/usePreorderAvailability';
 
 const CartScreen = () => {
-  const { cartItems, removeFromCart, updateQty, itemsPrice, shippingPrice, totalPrice } = useCart();
+  const { cartItems, removeFromCart, updateQty, itemsPrice, handlingFee, shippingPrice, totalPrice } = useCart();
   const navigate = useNavigate();
+  const availability = usePreorderAvailability(cartItems.filter(item => item.isPreorder).map(item => item.product));
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
   const handleQtyChange = (item, newQty) => {
-    const maxStock = item.countInStock?.[item.size] || 0;
+    const remaining = availability[item.product];
+    const maxStock = item.isPreorder ? Math.max(0, (typeof remaining === 'number' ? remaining : item.preorderRemaining || 0) - cartItems.filter(other => other.product === item.product && other.size !== item.size).reduce((sum, other) => sum + other.qty, 0)) : item.countInStock?.[item.size] || 0;
     if (newQty > 0 && newQty <= maxStock) {
       updateQty(item.product, item.size, newQty);
     }
@@ -24,7 +27,7 @@ const CartScreen = () => {
     try {
       setIsValidating(true);
       setCheckoutError(null);
-      await axios.post('/api/orders/validate-cart', { cartItems });
+      await axios.post('/api/orders/quote', { cartItems });
       navigate('/checkout');
     } catch (err) {
       setCheckoutError(err.response && err.response.data.message ? err.response.data.message : err.message);
@@ -82,6 +85,7 @@ const CartScreen = () => {
                     </button>
                   </div>
                   <p style={{ color: 'var(--color-text-light)', marginBottom: '1.25rem', fontWeight: 600, fontSize: '0.9rem' }}>Size: {item.size}</p>
+                  {item.isPreorder && <p role="status">{typeof availability[item.product] === 'number' ? `${availability[item.product]} preorder items remaining across all sizes` : availability[item.product] === null ? 'Preorder availability is temporarily unavailable.' : 'Checking preorder availability…'}</p>}
                   
                   <div className="cart-qty-price-row">
                     <div className="cart-qty-selector">
@@ -115,6 +119,9 @@ const CartScreen = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)', fontSize: '0.95rem' }}>
                 <span>Sub-total ({cartItems.reduce((acc, i) => acc + i.qty, 0)} items)</span>
                 <span>Rs. {itemsPrice.toLocaleString()}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)', fontSize: '0.95rem' }}>
+                <span>Preorder handling</span><span>Rs. {handlingFee.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-text-light)', fontSize: '0.95rem' }}>
                 <span>Delivery Charge</span>

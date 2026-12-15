@@ -7,9 +7,10 @@ import { useCart } from '../context/CartContext';
 import { PRODUCT_SIZES, canAddSelection, sizeStock, totalStock } from '../utils/productSelection';
 import ReactPixel from 'react-facebook-pixel';
 import './product-page.css';
-import PreorderForm from '../components/PreorderForm';
+import usePreorderAvailability from '../hooks/usePreorderAvailability';
 
 const money = amount => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(amount);
+const preciseMoney = amount => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
 
 const ProductScreen = () => {
   const { id: productId } = useParams();
@@ -22,6 +23,7 @@ const ProductScreen = () => {
   const [quantity, setQuantity] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [modal, setModal] = useState(null);
+  const liveAvailability = usePreorderAvailability(product?.isPreorder ? [productId] : []);
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -76,15 +78,16 @@ const ProductScreen = () => {
 
   const images = product?.images?.filter(image => image.url) || [];
   const mainImage = images[imageIndex]?.url || '/images/salt-fade-bright.svg';
-  const available = sizeStock(product, selectedSize);
-  const soldOut = product?.isPreorder ? product.preorderReserved >= product.preorderLimit : totalStock(product) === 0;
+  const preorderRemaining = liveAvailability[productId];
+  const available = product?.isPreorder ? (typeof preorderRemaining === 'number' ? preorderRemaining : Math.max(0, product.preorderLimit - product.preorderReserved)) : sizeStock(product, selectedSize);
+  const soldOut = product?.isPreorder ? available === 0 : totalStock(product) === 0;
   const collection = product?.collectionRef;
   const collectionId = collection?._id || (typeof collection === 'string' ? collection : '');
   const collectionPath = collectionId ? `/products?collection=${encodeURIComponent(collectionId)}` : '/products';
   const chooseSize = size => { setSelectedSize(size); setQuantity(1); };
   const changeImage = direction => setImageIndex(index => (index + direction + images.length) % images.length);
   const addToBag = () => {
-    if (canAddSelection(product, selectedSize, quantity) && images.length) addToCart(product, selectedSize, quantity);
+    if ((product.isPreorder ? selectedSize && quantity > 0 && quantity <= available : canAddSelection(product, selectedSize, quantity)) && images.length) addToCart(product, selectedSize, quantity);
   };
 
   if (loading) return <div className="pdp-state" role="status"><span className="pdp-loading-dot" />Loading your next favourite.</div>;
@@ -106,13 +109,18 @@ const ProductScreen = () => {
         </section>
         <section className="pdp-info" aria-labelledby="pdp-title">
           <div className="pdp-heading"><Link className="pdp-kicker" to={collectionPath}>{collection?.name || product.category || 'Salt & Fade'}</Link><h1 id="pdp-title">{product.name}</h1><p className="pdp-price">{money(product.price)}</p><span className="pdp-category">{product.category}</span></div>
-          {product.isPreorder ? <PreorderForm product={product} /> : <div className="pdp-selection">
+          <div className="pdp-selection">
             <div className="pdp-size-heading"><span>Size <strong>{selectedSize || 'Select your size'}</strong></span>{product.sizeChart?.url && <button className="pdp-inline-link" onClick={() => setModal('size')}><Ruler size={15} />Size guide</button>}</div>
-            <fieldset className="pdp-sizes"><legend className="pdp-sr-only">Choose a size</legend>{PRODUCT_SIZES.map(size => { const count = sizeStock(product, size); return <label key={size} className={count === 0 ? 'pdp-size-unavailable' : ''}><input type="radio" name="product-size" value={size} checked={selectedSize === size} disabled={count === 0} onChange={() => chooseSize(size)} /><span>{size}</span><span className="pdp-sr-only">{count === 0 ? ', sold out' : ', available'}</span></label>; })}</fieldset>
-            <p className={`pdp-stock ${soldOut ? 'pdp-stock-empty' : ''}`} role="status">{soldOut ? 'This design is currently sold out.' : !selectedSize ? 'Choose a size to check availability.' : available < 5 ? `Only ${available} left in size ${selectedSize}.` : `Size ${selectedSize} is available.`}</p>
-            <div className="pdp-purchase-row"><div className="pdp-quantity" role="group" aria-label="Quantity"><button disabled={!selectedSize || quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} aria-label="Decrease quantity"><Minus size={16} /></button><output aria-live="polite" aria-label="Selected quantity">{quantity}</output><button disabled={!selectedSize || quantity >= available} onClick={() => setQuantity(value => Math.min(available, value + 1))} aria-label="Increase quantity"><Plus size={16} /></button></div><button className="pdp-add" disabled={!canAddSelection(product, selectedSize, quantity) || !images.length} onClick={addToBag}><ShoppingBag size={18} />{soldOut ? 'Sold out' : !selectedSize ? 'Select a size' : 'Add to bag'}<ArrowRight size={19} /></button></div>
+            <fieldset className="pdp-sizes"><legend className="pdp-sr-only">Choose a size</legend>{PRODUCT_SIZES.map(size => { const count = product.isPreorder ? available : sizeStock(product, size); return <label key={size} className={count === 0 ? 'pdp-size-unavailable' : ''}><input type="radio" name="product-size" value={size} checked={selectedSize === size} disabled={count === 0} onChange={() => chooseSize(size)} /><span>{size}</span><span className="pdp-sr-only">{count === 0 ? ', sold out' : ', available'}</span></label>; })}</fieldset>
+            {product.isPreorder ? <div className={`pdp-preorder-availability${soldOut ? ' is-sold-out' : ''}`} role="status" aria-live="polite">
+              <span className="pdp-preorder-eyebrow"><span aria-hidden="true" /> PREORDER / LIMITED QUANTITY</span>
+              {preorderRemaining === null ? <p>Availability is temporarily unavailable.</p> : soldOut ? <p className="pdp-preorder-message">Preorders are currently full.</p> : <p className="pdp-preorder-message"><strong>{available}</strong> {available === 1 ? 'preorder spot' : 'preorder spots'} left</p>}
+              <span className="pdp-preorder-note">Shared across all sizes · Confirmed at checkout</span>
+            </div> : <p className={`pdp-stock ${soldOut ? 'pdp-stock-empty' : ''}`} role="status">{soldOut ? 'This design is currently sold out.' : !selectedSize ? 'Choose a size to check availability.' : available < 5 ? `Only ${available} left in size ${selectedSize}.` : `Size ${selectedSize} is available.`}</p>}
+            {product.isPreorder && <p>Preorder handling: {product.preorderHandlingPercent}% ({preciseMoney(Math.round(Math.round(product.price * 100) * product.preorderHandlingPercent / 100) / 100)} per item). Selected items and handling: {preciseMoney((Math.round(product.price * 100) + Math.round(Math.round(product.price * 100) * product.preorderHandlingPercent / 100)) * quantity / 100)}.</p>}
+            <div className="pdp-purchase-row"><div className="pdp-quantity" role="group" aria-label="Quantity"><button disabled={!selectedSize || quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} aria-label="Decrease quantity"><Minus size={16} /></button><output aria-live="polite" aria-label="Selected quantity">{quantity}</output><button disabled={!selectedSize || quantity >= available} onClick={() => setQuantity(value => Math.min(available, value + 1))} aria-label="Increase quantity"><Plus size={16} /></button></div><button className="pdp-add" disabled={!(product.isPreorder ? selectedSize && quantity <= available : canAddSelection(product, selectedSize, quantity)) || !images.length} onClick={addToBag}><ShoppingBag size={18} />{soldOut ? 'Sold out' : !selectedSize ? 'Select a size' : 'Add to bag'}<ArrowRight size={19} /></button></div>
             <div className="pdp-delivery-note"><Truck size={18} /><span>Delivery across Sri Lanka.<br /><strong>Complimentary on orders of Rs. 9,000 and above.</strong></span></div>
-          </div>}
+          </div>
           <div className="pdp-details">
             <details open><summary>The details<ChevronDown size={17} /></summary><div className="pdp-rich-copy" dangerouslySetInnerHTML={{ __html: (product.description || '').replace(/&nbsp;/g, ' ') }} /></details>
             <details><summary>Delivery<ChevronDown size={17} /></summary><div className="pdp-detail-copy"><p>Shipping is calculated in your bag. Delivery is complimentary when your order reaches Rs. 9,000.</p><p>For orders below Rs. 9,000, delivery is Rs. 450 for one or two items, or Rs. 550 for three or more.</p></div></details>
