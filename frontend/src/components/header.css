@@ -106,3 +106,6 @@
   #storefront-header .sun-nav { grid-template-columns: minmax(64px, 1fr) 112px minmax(64px, 1fr); gap: 8px; padding-inline: 12px; }
   #storefront-header .original-brand { width: 112px; }
 }
+
+/* The navigation uses the standalone wave and sun mark. */
+html[data-storefront='graphic'] #root #storefront-header .salt-brand .original-brand { width: 92px; height: 40px; }

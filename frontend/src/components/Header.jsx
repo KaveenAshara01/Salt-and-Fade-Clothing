@@ -8,7 +8,7 @@ import './header.css';
 import StoreSearch from './StoreSearch';
 import DeliveryTicker from './DeliveryTicker';
 
-export const Brand = () => <span className="salt-brand"><img className="original-brand" src="/images/salt-fade-bright.svg" alt="" /><span className="salt-brand-wordmark">SALT &amp; FADE<small>ISLAND WEAR / SRI LANKA</small></span></span>;
+export const Brand = ({ showWordmark = true }) => <span className="salt-brand"><img className="original-brand" src="/images/salt-fade-classic.svg" alt="" />{showWordmark && <span className="salt-brand-wordmark">SALT &amp; FADE<small>ISLAND WEAR / SRI LANKA</small></span>}</span>;
 const Header = () => {
   const { userInfo, logout } = useUser();
   const { clearCart, cartItems, setIsCartOpen } = useCart();
@@ -64,7 +64,7 @@ const Header = () => {
           <Link to="/products?type=preorder">Preorders</Link>
           <details className="collection-menu" onPointerEnter={openCollectionsOnHover} onPointerLeave={closeCollectionsOnLeave} key={location.pathname + location.search}><summary>Collections <ChevronDown size={13} /></summary><div className="collection-menu-panel store-mega-menu"><div><span className="store-kicker">EXPLORE THE SHOP</span><Link to="/products?sort=latest">New arrivals</Link><Link to="/products">All graphic tees</Link><Link to="/products?stock=available">Available now</Link></div><div><span className="store-kicker">OUR COLLECTIONS</span>{collections.map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}>{collection.name}</Link>)}</div><Link className="store-mega-story" to="/about"><img src="/images/campaigns/tennis-mobile.jpg" alt="Salt & Fade tees, courtside" /><span>Made for days outside <ArrowUpRight size={15} /></span></Link></div></details>
         </nav>
-        <Link className="sun-brand-link" to="/" aria-label="Salt & Fade home"><Brand /></Link>
+        <Link className="sun-brand-link" to="/" aria-label="Salt & Fade home"><Brand showWordmark={false} /></Link>
         <nav className="sun-desktop-nav sun-nav-right" aria-label="About and contact">
           <Link to="/about">About</Link>
           <a href="https://wa.me/94771070544" target="_blank" rel="noreferrer">Contact</a>

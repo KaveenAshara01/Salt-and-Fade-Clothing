@@ -366,3 +366,16 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .brand-interlude h2 { font-size: 37px; }
   .editorial-store .sun-collections { padding-top: 40px; }
 }
+
+.brand-loading { display: grid; place-items: center; gap: 20px; }
+.brand-loading-logo { display: block; width: 150px; height: auto; overflow: visible; }
+.brand-loading-wave { transform-box: fill-box; transform-origin: 50% 80%; animation: brand-wave 2.6s ease-in-out infinite; }
+@keyframes brand-wave {
+  0%, 100% { transform: skewY(0deg) scaleY(1); }
+  25% { transform: skewY(-2deg) scaleY(1.08); }
+  50% { transform: skewY(0.5deg) scaleY(.95); }
+  75% { transform: skewY(2deg) scaleY(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-loading-wave { animation: none; }
+}
