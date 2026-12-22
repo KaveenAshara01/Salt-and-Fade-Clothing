@@ -27,6 +27,7 @@ export default function useSectionScroll(root) {
       node.style.setProperty('--section-scroll-top', `${headerHeight}px`);
       const children = [...node.children];
       panels = [];
+      children.forEach(child => child.removeAttribute('data-scroll-cover'));
       children.forEach((child, index) => {
         child.style.setProperty('--section-layer', index + 1);
         if (child.matches('.campaign-slideshow, .street-image-campaign')) {
