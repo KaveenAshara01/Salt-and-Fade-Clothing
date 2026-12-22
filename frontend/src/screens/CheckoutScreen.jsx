@@ -56,7 +56,7 @@ export const launchPayablePayment = async (paymentParams, isTestMode = true) => 
 };
 
 const CheckoutScreen = () => {
-  const { cartItems, itemsPrice, handlingFee, shippingPrice, totalPrice, clearCart } = useCart();
+  const { cartItems, itemsPrice, handlingFee, shippingPrice, totalPrice } = useCart();
   const hasPreorder = cartItems.some(item => item.isPreorder);
   const { userInfo, login } = useUser();
   const navigate = useNavigate();
@@ -277,15 +277,13 @@ const CheckoutScreen = () => {
       const result = await submitPreorderCart('Cash on Delivery', orderData.shippingAddress, config);
       sessionStorage.setItem('pendingOrderId', result.orderId);
       sessionStorage.removeItem('preorderCartRequest');
-      clearCart();
       navigate('/payment/return');
       return;
     }
     const { data } = await axios.post('/api/orders', orderData, config);
     sessionStorage.setItem('pendingOrderId', data._id);
     
-    // Clear cart and navigate
-    clearCart();
+    // The confirmation page clears the cart after verifying the order.
     navigate('/payment/return');
   };
 
