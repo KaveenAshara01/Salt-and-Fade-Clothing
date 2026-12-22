@@ -282,10 +282,11 @@ const CheckoutScreen = () => {
       return;
     }
     const { data } = await axios.post('/api/orders', orderData, config);
+    sessionStorage.setItem('pendingOrderId', data._id);
     
     // Clear cart and navigate
     clearCart();
-    navigate(`/payment/return?orderId=${data._id}&status=success&method=cod`);
+    navigate('/payment/return');
   };
 
   const submitPreorderCart = async (paymentMethod, shippingAddress, config) => {

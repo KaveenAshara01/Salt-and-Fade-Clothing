@@ -6,6 +6,7 @@ import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
 import Loader from '../components/Loader';
 import ReactPixel from 'react-facebook-pixel';
+import './payment-return.css';
 
 // PAYable status codes
 // 1 = Success
@@ -109,8 +110,9 @@ const PaymentReturnScreen = () => {
   // ── Success State ──────────────────────────────────────────────────────────
   if (pageState === 'success' && order) {
     return (
-      <div className="container" style={{ padding: '120px 24px 60px', textAlign: 'center', minHeight: '80vh' }}>
+      <div className="container payment-return-page" style={{ padding: '120px 24px 60px', textAlign: 'center', minHeight: '80vh' }}>
         <div
+          className="payment-return-card"
           style={{
             maxWidth: '640px',
             margin: 'auto',
@@ -136,7 +138,7 @@ const PaymentReturnScreen = () => {
           </div>
 
           <h1 className="title-medium" style={{ marginBottom: '0.75rem' }}>
-            Payment Successful!
+            {order.paymentMethod === 'Cash on Delivery' ? 'Order Confirmed!' : 'Payment Successful!'}
           </h1>
           <p style={{ fontSize: '1.1rem', color: 'var(--color-text-light)', marginBottom: '0.5rem' }}>
             Thank you for your order.
@@ -150,6 +152,7 @@ const PaymentReturnScreen = () => {
 
           {/* Order items summary */}
           <div
+            className="payment-return-summary"
             style={{
               backgroundColor: '#fafafa',
               borderRadius: 'var(--radius-sm)',
@@ -239,7 +242,7 @@ const PaymentReturnScreen = () => {
             <strong>{order.shippingAddress.email}</strong>.
           </p>
 
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="payment-return-actions" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <ShoppingBag size={18} /> Continue Shopping
             </Link>
@@ -256,8 +259,9 @@ const PaymentReturnScreen = () => {
 
   // ── Failed / Cancelled State ───────────────────────────────────────────────
   return (
-    <div className="container" style={{ padding: '120px 24px 60px', textAlign: 'center', minHeight: '80vh' }}>
+    <div className="container payment-return-page" style={{ padding: '120px 24px 60px', textAlign: 'center', minHeight: '80vh' }}>
       <div
+        className="payment-return-card"
         style={{
           maxWidth: '560px',
           margin: 'auto',
@@ -289,7 +293,7 @@ const PaymentReturnScreen = () => {
           {error || 'Your payment was not completed. No charges were made.'}
         </p>
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="payment-return-actions" style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link
             to="/checkout"
             className="btn btn-primary"

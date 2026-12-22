@@ -327,7 +327,7 @@ const confirmPayment = async (req, res) => {
       return res.status(404).json({ message: 'Order not found.' });
     }
 
-    if (order.isPaid || (order.isCartOrder && order.paymentMethod === 'Cash on Delivery' && order.status === 'Processing')) {
+    if (order.isPaid || (order.paymentMethod === 'Cash on Delivery' && order.status === 'Processing')) {
       return res.status(200).json({ success: true, order });
     } else if (order.status === 'Payment Failed') {
       return res.status(200).json({ success: false, message: 'Payment failed.', order });
