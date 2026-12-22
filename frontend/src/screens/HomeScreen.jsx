@@ -41,8 +41,8 @@ const HomeScreen = () => {
   return <div ref={motionRoot} className="sunshine-home editorial-store campaign-home street-home">
     <CampaignSlideshow />
     {(status === 'loading' || products.some(product => product.isPreorder)) && <ProductCarousel title="Preorder the next drop" eyebrow="COMING SOON / PREORDER" products={products.filter(product => product.isPreorder)} status={status} to="/products?type=preorder" />}
-    <FeaturedPieces products={latestProducts} status={status} />
     <ProductCarousel title="Just landed this season" products={latestProducts} status={status} />
+    <FeaturedPieces products={latestProducts} status={status} />
     <section className="street-image-campaign" aria-label="Go your own way"><EditorialPicture campaign="skate" /><div className="street-image-campaign-copy"><span className="store-kicker">SALT & FADE / NO SET ROUTE</span><h2>Go your<br /><em>own way.</em></h2><Link className="sun-button" to="/products">Find your graphic <ArrowUpRight size={17} /></Link></div></section>
     {collections.length > 0 && <section className="street-collections" aria-labelledby="street-collections-title"><div><p>ORIGINAL GRAPHICS. A LITTLE ISLAND SOUL.</p><h2 id="street-collections-title">Our collections</h2></div><nav className="street-collection-grid" aria-label="Shop collections">{collections.slice(0, 4).map(collection => <Link key={collection._id} to={`/products?collection=${collection._id}&sort=latest`}><img src={collection.image || '/images/campaigns/tennis-mobile.jpg'} alt={collection.name} loading="lazy" /><span><small>ORIGINAL ISLAND GRAPHICS</small><strong>{collection.name}</strong></span></Link>)}</nav><Link className="store-underlined-link" to="/products">Explore all tees <ArrowUpRight size={16} /></Link></section>}
     <IslandMarquee />
