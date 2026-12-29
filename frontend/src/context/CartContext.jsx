@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useUser } from './UserContext';
-import ReactPixel from 'react-facebook-pixel';
+import ReactPixel from '../utils/metaPixel';
 
 const CartContext = createContext();
 

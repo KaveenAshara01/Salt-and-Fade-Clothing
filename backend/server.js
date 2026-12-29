@@ -7,6 +7,7 @@ const path = require('path');
 dotenv.config();
 
 const app = express();
+app.use(require('./middleware/testSiteIndexing'));
 
 console.log('\n=======================================');
 console.log('🚀 Starting Salt & Fade Server...');

@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useUser } from '../context/UserContext';
 import { useCart } from '../context/CartContext';
 import Loader from '../components/Loader';
-import ReactPixel from 'react-facebook-pixel';
+import ReactPixel from '../utils/metaPixel';
 import './payment-return.css';
 
 // PAYable status codes

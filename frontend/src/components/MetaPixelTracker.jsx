@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import ReactPixel from 'react-facebook-pixel';
+import ReactPixel from '../utils/metaPixel';
 
 const MetaPixelTracker = () => {
   const location = useLocation();

@@ -6,7 +6,7 @@ import { CreditCard, Info, Lock, ArrowLeft, Banknote, CheckCircle, Tag, X } from
 import Loader from '../components/Loader';
 import axios from 'axios';
 import LoginModal from '../components/LoginModal';
-import ReactPixel from 'react-facebook-pixel';
+import ReactPixel from '../utils/metaPixel';
 
 // ── Direct PAYable API caller (bypasses the npm package so we control refererUrl)
 // The npm package auto-sets refererUrl from window.location.href which is http on localhost

@@ -71,9 +71,10 @@
 .pdp-rich-copy p, .pdp-detail-copy p { margin-bottom: 12px; }
 .pdp-rich-copy ul, .pdp-rich-copy ol { padding-left: 20px; list-style: revert; }
 .pdp-rich-copy img { max-width: 100%; height: auto; }
-.pdp-help { display: flex; align-items: center; gap: 10px; margin-top: 26px; font-size: 11px; color: #5b7280; }
+.pdp-help { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 16px 18px; border: 1px solid #b8dbc5; background: #edf8f0; color: #126c38; font-size: 13px; font-weight: 700; }
 .pdp-help > svg:last-child { margin-left: auto; }
-.pdp-help:hover { color: var(--pdp-blue); }
+.pdp-help:hover { color: #0b542a; background: #dff3e4; }
+.pdp-help:focus-visible { outline: 3px solid #126c38; outline-offset: 3px; }
 .pdp-related { margin-top: 110px; border-top: 1px solid var(--pdp-line); padding-top: 65px; }
 .pdp-related-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 35px; }
 .pdp-related-heading h2 { font: 600 clamp(27px, 3vw, 38px)/1.15 Arial, sans-serif; letter-spacing: -1px; margin-top: 13px; }

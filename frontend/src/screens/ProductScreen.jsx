@@ -2,12 +2,14 @@ import EditorialBanner from '../components/EditorialBanner';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Ruler, Plus, Minus, X, Expand, Truck, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ShoppingBag, Ruler, Plus, Minus, X, Expand, Truck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { PRODUCT_SIZES, canAddSelection, sizeStock, totalStock } from '../utils/productSelection';
-import ReactPixel from 'react-facebook-pixel';
+import ReactPixel from '../utils/metaPixel';
 import './product-page.css';
 import usePreorderAvailability from '../hooks/usePreorderAvailability';
+import WhatsAppIcon from '../components/WhatsAppIcon';
+import { whatsappLink } from '../utils/whatsapp';
 
 const money = amount => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', maximumFractionDigits: 0 }).format(amount);
 const preciseMoney = amount => new Intl.NumberFormat('en-LK', { style: 'currency', currency: 'LKR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
@@ -119,6 +121,7 @@ const ProductScreen = () => {
             </div> : <p className={`pdp-stock ${soldOut ? 'pdp-stock-empty' : ''}`} role="status">{soldOut ? 'This design is currently sold out.' : !selectedSize ? 'Choose a size to check availability.' : available < 5 ? `Only ${available} left in size ${selectedSize}.` : `Size ${selectedSize} is available.`}</p>}
             {product.isPreorder && <p>Preorder handling: {product.preorderHandlingPercent}% ({preciseMoney(Math.round(Math.round(product.price * 100) * product.preorderHandlingPercent / 100) / 100)} per item). Selected items and handling: {preciseMoney((Math.round(product.price * 100) + Math.round(Math.round(product.price * 100) * product.preorderHandlingPercent / 100)) * quantity / 100)}.</p>}
             <div className="pdp-purchase-row"><div className="pdp-quantity" role="group" aria-label="Quantity"><button disabled={!selectedSize || quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))} aria-label="Decrease quantity"><Minus size={16} /></button><output aria-live="polite" aria-label="Selected quantity">{quantity}</output><button disabled={!selectedSize || quantity >= available} onClick={() => setQuantity(value => Math.min(available, value + 1))} aria-label="Increase quantity"><Plus size={16} /></button></div><button className="pdp-add" disabled={!(product.isPreorder ? selectedSize && quantity <= available : canAddSelection(product, selectedSize, quantity)) || !images.length} onClick={addToBag}><ShoppingBag size={18} />{soldOut ? 'Sold out' : !selectedSize ? 'Select a size' : 'Add to bag'}<ArrowRight size={19} /></button></div>
+            <a className="pdp-help" href={whatsappLink(`Hello Salt & Fade! Can I order ${product.name}?\n${window.location.origin}/product/${encodeURIComponent(productId)}`)} target="_blank" rel="noreferrer"><WhatsAppIcon size={23} /><span>Order via WhatsApp</span><ArrowUpRight size={18} /></a>
             <div className="pdp-delivery-note"><Truck size={18} /><span>Delivery across Sri Lanka.<br /><strong>Complimentary on orders of Rs. 9,000 and above.</strong></span></div>
           </div>
           <div className="pdp-details">
@@ -126,7 +129,6 @@ const ProductScreen = () => {
             <details><summary>Delivery<ChevronDown size={17} /></summary><div className="pdp-detail-copy"><p>Shipping is calculated in your bag. Delivery is complimentary when your order reaches Rs. 9,000.</p><p>For orders below Rs. 9,000, delivery is Rs. 450 for one or two items, or Rs. 550 for three or more.</p></div></details>
             <details><summary>Returns & exchanges<ChevronDown size={17} /></summary><div className="pdp-detail-copy"><p>Exchanges are accepted within 4 days of delivery for size issues or manufacturing defects. Items must be unused, unworn, and in their original packaging, with proof of purchase.</p><p>Refunds are not offered. Contact us within 24 hours for damaged or incorrect items.</p><Link className="pdp-inline-link" to="/returns">Read the full policy<ArrowUpRight size={15} /></Link></div></details>
           </div>
-          <a className="pdp-help" href={`https://wa.me/94771070544?text=${encodeURIComponent(`Hello Salt & Fade, I have a question about ${product.name}.`)}`} target="_blank" rel="noreferrer"><MessageCircle size={17} /><span>Need a hand with fit or sizing?</span><ArrowUpRight size={16} /></a>
         </section>
       </div>
       {related.length > 0 && <section className="pdp-related" aria-labelledby="pdp-related-title"><div className="pdp-related-heading"><div><span className="pdp-kicker">KEEP EXPLORING</span><h2 id="pdp-related-title">In good company.</h2></div><Link className="pdp-inline-link" to={collectionPath}>Explore the collection<ArrowUpRight size={17} /></Link></div><div className="pdp-related-grid">{related.map(item => <Link key={item._id} className="pdp-related-card" to={`/product/${item._id}`}><div><img src={item.images?.[0]?.url || '/images/salt-fade-bright.svg'} alt={item.name} loading="lazy" />{totalStock(item) === 0 && <span>Sold out</span>}<ArrowUpRight size={19} /></div><h3>{item.name}</h3><p>{money(item.price)}</p></Link>)}</div></section>}
