@@ -28,7 +28,7 @@ export function ProductCard({ product }) {
   </article>;
 }
 
-export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIRTS', products, children, status = 'ready', to = '/products?sort=latest', campaign, description }) {
+export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIRTS', products, children, status = 'ready', to = '/products?sort=latest', campaign, description, mobileShopAllAtEnd = false }) {
   const rail = useRef(null);
   const id = useId();
   const productKey = products.map(product => product._id).join(',');
@@ -47,12 +47,12 @@ export default function ProductCarousel({ title, eyebrow = 'SALT & FADE / T-SHIR
     return () => observer.disconnect();
   }, [productKey, status]);
   const browse = direction => rail.current?.scrollBy({ left: direction * rail.current.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  return <section className={`home-product-carousel container${campaign ? ' home-product-carousel--mixed' : ''}`} aria-labelledby={`${id}-title`}>
+  return <section className={`home-product-carousel container${campaign ? ' home-product-carousel--mixed' : ''}${mobileShopAllAtEnd ? ' home-product-carousel--mobile-shop-end' : ''}`} aria-labelledby={`${id}-title`}>
     <div className="home-carousel-heading"><div><span className="eyebrow">{eyebrow}</span><h2 id={`${id}-title`}>{title}</h2>{description && <p className="home-carousel-description">{description}</p>}</div><div className="home-carousel-actions"><Link className="text-link" to={to}>Shop all <ArrowUpRight size={17} /></Link><div className="home-carousel-controls"><button type="button" onClick={() => browse(-1)} disabled={edges.start || !products.length || status !== 'ready'} aria-label={`Previous ${title}`} aria-controls={`${id}-rail`}><ChevronLeft size={18} /></button><button type="button" onClick={() => browse(1)} disabled={edges.end || !products.length || status !== 'ready'} aria-label={`Next ${title}`} aria-controls={`${id}-rail`}><ChevronRight size={18} /></button></div></div></div>
     {children}
     <div className="home-carousel-row">
       {campaign && <Link className="home-carousel-campaign" to={campaign.to || to} aria-label={`Explore ${title}`}><img src={campaign.src} alt={campaign.alt} loading="lazy" style={{ '--campaign-position': campaign.position || 'center' }} /></Link>}
-      <div className="home-carousel-products">{status === 'loading' ? <p className="catalog-message" role="status">Loading the latest tees…</p> : status === 'error' ? <div className="catalog-message" role="alert"><p>We couldn’t load the tees. Please try again.</p><button className="text-link" onClick={() => window.location.reload()}>Try again</button></div> : !products.length ? <p className="catalog-message" role="status">No tees in this collection just yet.</p> : <div ref={rail} id={`${id}-rail`} className="home-product-rail" onScroll={update}>{products.map(product => <ProductCard key={product._id} product={product} />)}</div>}</div>
+      <div className="home-carousel-products">{status === 'loading' ? <p className="catalog-message" role="status">Loading the latest tees…</p> : status === 'error' ? <div className="catalog-message" role="alert"><p>We couldn’t load the tees. Please try again.</p><button className="text-link" onClick={() => window.location.reload()}>Try again</button></div> : !products.length ? <p className="catalog-message" role="status">No tees in this collection just yet.</p> : <div ref={rail} id={`${id}-rail`} className="home-product-rail" onScroll={update}>{products.map(product => <ProductCard key={product._id} product={product} />)}{mobileShopAllAtEnd && <Link className="home-carousel-shop-end" to={to}>Shop all <ArrowUpRight size={18} /></Link>}</div>}</div>
     </div>
   </section>;
 }

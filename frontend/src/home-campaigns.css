@@ -74,6 +74,11 @@
 #root .home-product-carousel .product-tabs::-webkit-scrollbar { display: none; }
 #root .home-product-carousel .product-tabs button { flex-shrink: 0; padding: 10px 0; }
 #root .home-carousel-products { min-width: 0; }
+#root .home-carousel-shop-end { display: none; }
+@media (max-width: 600px) {
+  #root .home-product-carousel--mobile-shop-end .home-carousel-actions > .text-link { display: none; }
+  #root .home-product-rail > .home-carousel-shop-end { display: flex; align-items: center; justify-content: center; align-self: start; gap: 10px; min-width: 0; min-height: 110px; padding: 20px; background: #111; color: #fff; font-weight: 700; scroll-snap-align: start; }
+}
 #root .home-product-carousel .home-carousel-heading .eyebrow { display: none; }
 #root .home-product-carousel .sun-product-info { padding: 12px 0 0; }
 #root .campaign-home .collection-discovery { padding: 40px 20px; }
