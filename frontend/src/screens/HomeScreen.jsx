@@ -31,7 +31,7 @@ const HomeScreen = () => {
     axios.get('/api/collections').then(({ data }) => { if (active) setCollections(Array.isArray(data) ? data : []); }).catch(() => {});
     return () => { active = false; };
   }, [collectionId]);
-  const latestProducts = products.filter(product => !product.isPreorder).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 12);
+  const latestProducts = products.filter(product => !product.isPreorder).slice(0, 12);
   if (collectionId) return <div className="editorial-store"><section className="sun-products container"><div className="sun-section-heading"><div><span className="eyebrow">SALT & FADE / T-SHIRTS</span><h1>{collections.find(collection => collection._id === collectionId)?.name || 'The collection'}</h1></div><Link className="text-link" to="/products">Shop all <ArrowUpRight size={18} /></Link></div>{status === 'loading' ? <p role="status">Loading tees...</p> : status === 'error' ? <p role="alert">We could not load these tees. Please refresh to try again.</p> : !products.length ? <p>No tees in this collection just yet.</p> : <div className="sun-product-grid">{products.map(product => <ProductCard key={product._id} product={product} />)}</div>}</section></div>;
   return <div ref={motionRoot} className="sunshine-home editorial-store campaign-home street-home">
     <CampaignSlideshow />
